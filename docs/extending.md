@@ -10,11 +10,11 @@ Attributes are nonblank strings, required unless `optional`. Length defaults to 
 
 ## 2. Bind a web component
 
-Use [element](../plugin/core/contract.web.ts) inside your web facet. Choose one recognition path:
+Use [element](../plugin/core/contract.web.ts) inside your web facet. Choose a recognition path:
 
 - **Inline text:** `match(text)` yields `{ start, end, attributes }` with end-exclusive JavaScript string offsets. Earlier matches win, then longer ones. For changing data, a `live` component calls `children` with the current matcher. The [glossary facet](../plugin/glossary/web.tsx) registers `element(self, { ...termSpec, live: Live, component: Term })`. Its [Live and Term](../plugin/glossary/live.tsx) share an index; `Term` preserves `children` when a lookup fails. Inline renderers do not receive `scope`.
-- **Standalone Markdown:** follow [audio's spec](../plugin/audio/spec.ts) and [web facet](../plugin/audio/web.tsx). A `block` with `fromBlock` sees single-line blocks starting with `[` or `![` up to 1,024 characters. Return attributes or `undefined`; the first valid result wins. This disables the corresponding custom tag. For workspace files, use [Resource](../plugin/embed/contract.web.ts) with the supplied `scope`, a registered viewer and a `Player`. Fall back to the label if scope or view is missing.
-- **Explicit blocks and containers:** without `fromBlock`, standalone self-closing blocks and paired container markers are supported. Containers receive rendered Markdown as `children`. See [parser fixtures](../tests/blocks.mjs), not shipped components. The default agent guide asks for ordinary Markdown, not custom tags.
+- **Standalone Markdown:** follow [audio's spec](../plugin/audio/spec.ts) and [web facet](../plugin/audio/web.tsx). A `block` with `fromBlock` sees single-line blocks starting with `[` or `![` up to 1,024 characters. Return attributes or `undefined`; the first valid result wins. By default this disables the corresponding custom tag. Opt into **both** forms with `element(self, { ...spec, fromBlock, allowTag: true, component: ThingEmbed })` as in [Thing](../plugin/thing/web.tsx). Both pass through the same schema and `validate`. For explicit block attributes, `id` is application data: Core removes the parser’s one HTML namespace prefix before validation. Never spread attributes onto DOM nodes. For workspace files, use [Resource](../plugin/embed/contract.web.ts) with the supplied `scope`, a registered viewer and a `Player`. Fall back to the label if scope or view is missing.
+- **Explicit blocks and containers:** without `fromBlock`, standalone self-closing blocks and paired container markers are supported. Containers receive rendered Markdown as `children`. See [parser fixtures](../tests/blocks.mjs), not shipped components. Prefer ordinary Markdown; the agent guide allows only explicitly advertised tags.
 
 ## 3. Optionally describe usage
 

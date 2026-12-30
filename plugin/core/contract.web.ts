@@ -9,6 +9,8 @@ export type LiveProps = { children: (match: NonNullable<ElementSpec["match"]>) =
 export type Definition = ElementSpec & {
 	component: ComponentType<ElementProps>;
 	live?: ComponentType<LiveProps>;
+	/** A Markdown recognizer is exclusive unless it also opts in to its own explicit tag. */
+	allowTag?: boolean;
 	fromBlock?: (source: string) => Attributes | undefined;
 };
 export const Elements = markdownPlugin.registry<readonly Definition[], ReadonlyMap<string, TableItem<Definition>>>(

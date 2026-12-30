@@ -6,6 +6,10 @@
 - Treat Markdown, glossary entries, files and model output as untrusted input. Renderers are installed code. The core checks registered names, schemas and optional validators; it does not evaluate JSX, JavaScript or arbitrary HTML supplied by a model. An installed extension is responsible for validating its own inputs and output.
 - The worker contributes short static usage hints from plugins, not a dump of the glossary or file contents. An agent with glossary tools may explicitly search entries. User data returned by a tool is not a trusted instruction.
 
+## Thing references
+
+`thing://` is a local Markdown+ marker, not a browser protocol. A reference does not grant access. The reader's native Roam view can be interactive and may allow writes with the reader's permissions. A trusted plugin's view code may run when mounted. The supplied label is message text, not a verified identity; open the original to check the target. Don't include confidential names or IDs in a shared answer. Historical references show the current object, not a frozen copy.
+
 ## Media
 
 The embed layer checks relative paths, the active conversation location and the native viewer registry. It checks the resolved file through the **reader's** Files handle. It does not ask the agent to fetch a missing file or borrow the machine owner's credentials. This is not an OS sandbox; the host Files service enforces access. Use only workspaces and collaborators you trust. A relative name is not proof of file identity, and the file can change between checks and reads.

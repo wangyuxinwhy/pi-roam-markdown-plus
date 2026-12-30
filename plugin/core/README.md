@@ -4,7 +4,7 @@
 
 ## 使用
 
-用普通 Markdown 写作。词典自动识别术语和别名；工作区图片、音频以独立段落中的 Markdown 引用或嵌入。仅在相关插件启用时生效，用法以当前 markdown_plus 段为准。
+优先用普通 Markdown 写作。Thing 支持独立的 `thing://` 引用与 `<Thing id="…" />` 标签。词典自动识别术语和别名；工作区图片、音频以独立段落中的 Markdown 引用或嵌入。仅在相关插件启用时生效，用法以当前 markdown_plus 段为准。
 
 ## 扩展
 
@@ -12,6 +12,6 @@
 
 ## English
 
-This plugin renders trusted extensions in Pi Roam assistant answers. It needs the patched Transcript `AnswerBody` slot. Use ordinary Markdown. A glossary can recognize terms automatically, and media references must stand alone. Only enabled providers contribute usage hints; no provider means no hint section.
+This plugin renders trusted extensions in Pi Roam assistant answers. It needs the patched Transcript `AnswerBody` slot. Prefer ordinary Markdown. Thing also accepts an explicit `<Thing id="…" />` block. A glossary can recognize terms automatically, and media references must stand alone. Only enabled providers contribute usage hints; no provider means no hint section.
 
 Extensions share an `ElementSpec` between facets. Register its renderer with `element` on the web and optional static usage with `describeElements` on the worker. The core does not evaluate expressions from an answer or grant agent tools.

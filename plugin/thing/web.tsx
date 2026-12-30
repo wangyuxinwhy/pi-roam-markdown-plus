@@ -1,0 +1,87 @@
+import { defineFacet, ThingPlace, type SessionId, type ThingId, type ViewId } from "@earendil-works/pi-roam/v1";
+import { HostedView, locatedThing, useHeld, useLinks, useLocate, type Target } from "@earendil-works/pi-roam/v1/web";
+import { useViewOrder } from "@earendil-works/pi-roam/v1/web/kit";
+import { useSessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
+import { createContext, use, useState } from "react";
+import { element, type ElementProps } from "../core/contract.web.ts";
+import { fromBlock, spec } from "./spec.ts";
+import css from "./thing.module.css";
+
+const Inside = createContext(false);
+type Subject = Extract<Target, { kind: "thing" }>;
+
+// Like the session's side pane: follow the home first, then a session grant if
+// home isn't visible. A network error isn't a reason to try another scope.
+function usePlace(session: SessionId, thing: ThingId) {
+	const place = useHeld(ThingPlace, { thing }, ["workspace"]);
+	const home = place.kind === "ready" ? place.held.data.workspace : undefined;
+	const there = useLocate(home ? { kind: "thing", workspace: home, thing } : undefined);
+	const row = locatedThing(there);
+	const refused = there.kind !== "loading" && there.kind !== "failed" && (!row?.letIn || row.hidden);
+	const local = place.kind === "unavailable" || (place.kind === "ready" && (!home || refused));
+	const here = useLocate(local ? { kind: "thing", workspace: session, thing } : undefined);
+	const located = local ? here : there;
+	if (place.kind === "failed") return;
+	if (place.kind === "loading" || located.kind === "loading") return "loading";
+	const visible = locatedThing(located);
+	const workspace = local ? session : home;
+	if (workspace && visible?.letIn && !visible.hidden) return { workspace, name: visible.name };
+}
+
+function Live({ target, view, height }: { target: Subject; view?: ViewId; height: number }) {
+	const pick = useViewOrder(target, { where: "tab", asked: view });
+	const [piece, setPiece] = useState<readonly string[]>([]);
+	if (pick.kind === "loading") return null;
+	// A kind without a view can still open in the side pane. Never substitute a
+	// management/settings screen for an absent or unoffered view inside prose.
+	if (pick.kind !== "view" || (view && view !== pick.shown.entry.id)) return <div className={css.note}>视图不可用</div>;
+	return (
+		<div className={css.frame} style={{ height }} data-md-thing-view={pick.shown.entry.id}>
+			<Inside value={true}>
+				<HostedView target={target} view={pick.shown.entry.id} piece={piece} onPiece={setPiece} />
+			</Inside>
+		</div>
+	);
+}
+
+function Reference({ session, attributes }: { session: SessionId; attributes: ElementProps["attributes"] }) {
+	const thing = attributes.id as ThingId;
+	const view = attributes.view as ViewId | undefined;
+	const at = usePlace(session, thing);
+	const side = useSessionSide();
+	const links = useLinks();
+	const nested = use(Inside);
+	if (at === "loading") return <span className={css.note}>加载中…</span>;
+	if (!at)
+		return (
+			<span data-md-thing-unavailable="" className={css.note}>
+				对象不可用
+			</span>
+		);
+	const target: Subject = { kind: "thing", workspace: at.workspace, thing };
+	const link = nested || attributes.mode === "link";
+	const open = () => (side ? side.open(thing) : links.open(target));
+	return (
+		<div className={link ? css.link : css.card} data-md-thing={thing}>
+			<button type="button" className={css.open} title={at.name} onClick={open} data-md-thing-open="">
+				<span dir="auto">{attributes.label || at.name}</span>
+				<span aria-hidden="true">↗</span>
+			</button>
+			{!link && (
+				<Live
+					key={`${at.workspace}:${thing}:${view ?? ""}`}
+					target={target}
+					view={view}
+					height={Number(attributes.height ?? 420)}
+				/>
+			)}
+		</div>
+	);
+}
+
+function ThingEmbed({ scope, attributes }: ElementProps) {
+	if (!scope?.session) return <span>{attributes.label ?? "对象不可用"}</span>;
+	return <Reference session={scope.session} attributes={attributes} />;
+}
+
+export default defineFacet((_, self) => element(self, { ...spec, fromBlock, allowTag: true, component: ThingEmbed }));

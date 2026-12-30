@@ -4,7 +4,7 @@ import { HarnessPlugins } from "@earendil-works/pi-roam/v1/worker/harness";
 import { Hints, type Hint } from "./contract.worker.ts";
 import { markdownPlugin } from "./plugin.ts";
 const brief =
-	"Pi Roam chat: use ordinary Markdown. Keep key facts in prose. No custom tags, JS or expressions. Omit MD+ in plain text, code, structured output and agent reports.";
+	"Pi Roam chat: use ordinary Markdown. Keep key facts in prose. Only use tags listed below. No JS or expressions. Omit MD+ in plain text, code, structured output and agent reports.";
 const docsRead = "pi__docs__tools__read";
 
 export default defineFacet((host) => {

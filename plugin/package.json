@@ -1,13 +1,14 @@
 {
 	"name": "edic-roam-markdown",
-	"version": "0.6.1",
+	"version": "0.7.0",
 	"chord": {
 		"plugins": [
 			"core",
 			"glossary",
 			"embed",
 			"audio",
-			"image"
+			"image",
+			"thing"
 		]
 	},
 	"exports": {
@@ -19,7 +20,7 @@
 	},
 	"type": "module",
 	"private": true,
-	"description": "A live glossary, workspace images and audio in Pi Roam answers. Requires the patched Transcript AnswerBody slot.",
+	"description": "Live Roam Things, a glossary, workspace images and audio in Pi Roam answers. Requires the patched Transcript AnswerBody slot.",
 	"license": "MIT",
 	"devDependencies": {
 		"@earendil-works/pi-roam": "1.12.0"

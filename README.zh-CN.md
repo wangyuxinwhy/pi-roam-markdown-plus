@@ -2,9 +2,9 @@
 
 [English](README.md) · [安装与回退](docs/installation.md) · [架构](docs/architecture.md) · [回归测试](docs/testing.md)
 
-在 Pi Roam 的智能体回答中查词、听音频、查看大图。Markdown+ 只增强显示，**不改写消息**，复制与引用时保留原始 Markdown。
+在 Pi Roam 的智能体回答中嵌入实时 Roam Thing、查词、听音频、查看大图。Markdown+ 只增强显示，**不改写消息**，复制与引用时保留原始 Markdown。
 
-> **0.6.1 源码预览版。** 非官方项目。仅适配 Pi Roam 1.12.0 的 macOS 构建 202612251826。原版 Transcript 没有 `AnswerBody` 接口，必须先使用配套的本地补丁；仅加载 `plugin/` 不能运行。未发布 npm 包。
+> **0.7.0 源码预览版。** 非官方项目。仅适配 Pi Roam 1.12.0 的 macOS 构建 202612251826。原版 Transcript 没有 `AnswerBody` 接口，必须先使用配套的本地补丁；仅加载 `plugin/` 不能运行。未发布 npm 包。
 
 ![图文、音频和词典在 Pi Roam 中的显示效果](docs/preview.png)
 
@@ -28,6 +28,22 @@ MDX 可以在 Markdown 文档中使用 JSX。
 
 **文件是实时引用，不是附件。** 读取受当前阅读者的 Pi Files 权限约束。替换文件后，旧消息再次加载可能看到新版本；删除后可能无法访问。详见[安全与隐私](SECURITY.md)。
 
+## 引用 Roam Thing
+
+下面三种写法任选一种，独立成段，把 `ID` 换成实际的 Thing ID：
+
+```markdown
+[打开图表](thing://ID)
+
+![销售趋势](thing://ID)
+
+<Thing id="ID" height="480" />
+```
+
+第一种只打开原件。后两种在正文中嵌入 Thing 自己的原生视图，点击标题也可以打开原件。默认由 Roam 选择视图，也可通过 `view` 指定完整的 View ID。无需为每个 Kind 新写渲染器。详见 [Thing 插件](plugin/thing/README.md)。
+
+**这是实时引用，不是快照。** 当前阅读者的权限决定能否查看和操作。即使是历史回答，也会显示最新内容；在视图里编辑会修改原件。需要保留生成报告时的状态，请改用静态导出。
+
 ## 本地试用
 
 先阅读[安装与回退](docs/installation.md)。以下两条命令用于验证，不给正在运行的服务打补丁：
@@ -44,8 +60,8 @@ node runtime.mjs test
 1. 用 `node runtime.mjs status` 确认版本与磁盘状态。先备份匹配的应用、运行时 Transcript 源文件和需要保留的业务数据。任何校验失败都应停止。
 2. 在维护窗口内，确保没有并行更新，关闭已有的 MD+ 插件，执行 `node runtime.mjs apply`，确认显示 `AnswerBody + scope`。工具只修改已解包的运行时副本。
 3. **手动重启 Pi Roam 服务**，再次检查磁盘状态。仅点插件管理页面的 Apply 不能替代这次重启。
-4. 将整个 `plugin/` 复制到受信任的独立目录，在 Plugins → Add plugin 中使用该目录的绝对路径，复核五个插件后安装。不要选仓库根目录，不要重复安装同名插件。
-5. 如需恢复原版，先卸载插件源或关闭五个插件，在原构建仍可用时运行 `node runtime.mjs undo`，确认 `stock`，再手动重启。此操作不会回退词库数据。更新宿主前也应先回退，不要禁用安全更新或把旧补丁强行套到新版本。
+4. 将整个 `plugin/` 复制到受信任的独立目录，在 Plugins → Add plugin 中使用该目录的绝对路径，复核六个插件后安装。不要选仓库根目录，不要重复安装同名插件。
+5. 如需恢复原版，先卸载插件源或关闭六个插件，在原构建仍可用时运行 `node runtime.mjs undo`，确认 `stock`，再手动重启。此操作不会回退词库数据。更新宿主前也应先回退，不要禁用安全更新或把旧补丁强行套到新版本。
 
 ## 参与开发
 

@@ -36,7 +36,8 @@ The suite uses the illustration in `tests/lake.png` and generates **silent** mon
 | Package and Markdown | TypeScript, Pi's `plugin check`, incremental parsing, nested blocks, malformed input, missing providers, matcher failures, media dispatch and path exclusions. |
 | Glossary | Aliases, collisions, roles, concurrent updates, stale revisions, SQLite v1 → v2 migration and reopen, live upgrade, tool and editor changes, feedback, safe links, hover typography, inheritance and session isolation. |
 | Agent guidance | Scripted main and subagent conversations, tool availability, removal and restoration of a provider, worker restart and glossary lookup without adding entries to the prompt. |
-| Transcript | Core alone, no Markdown+ plugins on the patched host, and all five plugins. Streaming, native lists, reload, verbatim copy and quote. |
+| Transcript | Core alone, no Markdown+ plugins on the patched host, and all six plugins. Streaming, native lists, reload, verbatim copy and quote. |
+| Thing | One native Markdown document embedded twice (Markdown and tag), side-pane link, explicit view and height, unavailable views and IDs, live updates, copy, reload, grant and revocation. No external chart plugin required. |
 | Media | Real image decoding, caption layout, zoom, viewport and large-file loading, audio state across stream completion, playback controls, HTTP range requests, original-byte downloads and native Files views. Missing files, symlinks, retry and live access revocation for both media types. |
 
 Success ends with `PASS: Markdown+ regression suite; stock Transcript checksums unchanged.` The first failure stops the run. If a version or checksum fails, verify the app build and use an unmodified distribution; do not change the expected hashes. To keep a private log outside the repository:

@@ -1,5 +1,11 @@
 # Changes
 
+## 0.7.0 — Live Thing embeds
+
+- New `edic.thing` plugin: standalone `thing://` links, live embeds and `<Thing id="…" />` use native Roam views and reader access. No per-kind adaptation is required.
+- Core 0.6.0 supports `allowTag: true` for Markdown block providers and restores data IDs before validation. Audio and Image remain Markdown-only. The agent guide accepts tags explicitly advertised by enabled providers.
+- Same Pi Roam build and Transcript patches as 0.6.1. The new plugin is optional and does not depend on Glossary.
+
 ## 0.6.1 — Source preview
 
 First standalone source snapshot. The version belongs to the package, not to each plugin.

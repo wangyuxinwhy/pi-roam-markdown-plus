@@ -2,9 +2,9 @@
 
 [简体中文](README.zh-CN.md) · [Installation](docs/installation.md) · [Architecture](docs/architecture.md) · [Tests](docs/testing.md)
 
-Look up a term, play an audio clip or zoom into a picture **inside an assistant answer**. Markdown+ changes the view, not the stored message. Copying or quoting the answer still gives you its Markdown.
+Embed a live Roam Thing, look up a term, play an audio clip or zoom into a picture **inside an assistant answer**. Markdown+ changes the view, not the stored message. Copying or quoting the answer still gives you its Markdown.
 
-> **Source preview · 0.6.1.** This is an independent project. It requires a small local patch to the built-in Transcript plugin on **Pi Roam 1.12.0, macOS build 202612251826**. The stock build lacks the `AnswerBody` slot. Installing `plugin/` alone will not work. There is no npm release.
+> **Source preview · 0.7.0.** This is an independent project. It requires a small local patch to the built-in Transcript plugin on **Pi Roam 1.12.0, macOS build 202612251826**. The stock build lacks the `AnswerBody` slot. Installing `plugin/` alone will not work. There is no npm release.
 
 ![Image with caption, audio player and glossary entry in Pi Roam](docs/preview.png)
 
@@ -26,7 +26,25 @@ MDX lets you use JSX in a Markdown document.
 
 Leave blank lines around media. An ordinary stand-alone link opens the file instead of embedding it. Put the actual files in the conversation's working folder; the names above are examples. Inline references, code and lists are left to Pi's renderer. The in-app controls and starter definitions are primarily in Simplified Chinese.
 
+## Reference a live Thing
+
+Use **one** of these standalone paragraphs, replacing `ID` with the real Thing ID:
+
+```markdown
+[Open the chart](thing://ID)
+
+![Sales trend](thing://ID)
+
+<Thing id="ID" height="480" />
+```
+
+The first opens the original. The other two mount the Thing's own interactive Roam view in the answer. Omit `view` to let Roam pick, or pass the registered View ID as `view="…"`. Click the title to open the original. No kind-specific renderer, screenshot or extra grant is involved. [Thing options](plugin/thing/README.md)
+
 ### What travels with the message?
+
+**Things:** an ID and any label/options in the answer. The view follows the reader's current access and the object's **live** state, including in older answers. Changes made through the view can modify the original. Use a static export instead for a point-in-time report.
+
+**Media:**
 
 Only the relative path and text. The reader must have access through Pi Files. Replacing a file changes what the next load shows; deleting it can break old references. There is no media upload, snapshot or proxy. External URLs and SVGs are not handled as workspace embeds. Audio and image decoding depend on the browser. See [security and privacy](SECURITY.md).
 
@@ -43,6 +61,6 @@ The second command requires the [test prerequisites](docs/testing.md) and runs a
 
 ## Build on it
 
-The [local package](plugin/package.json) contains five plugins: [Core](plugin/core/), [Glossary](plugin/glossary/), [Embed](plugin/embed/), [Audio](plugin/audio/) and [Image](plugin/image/). Trusted extensions register schemas, renderers and optional usage hints. The answer itself cannot register or execute components. See [Extending Markdown+](docs/extending.md) and [Contributing](CONTRIBUTING.md).
+The [local package](plugin/package.json) contains six plugins: [Core](plugin/core/), [Glossary](plugin/glossary/), [Embed](plugin/embed/), [Audio](plugin/audio/), [Image](plugin/image/) and [Thing](plugin/thing/). Trusted extensions register schemas, renderers and optional usage hints. The answer itself cannot register or execute components. See [Extending Markdown+](docs/extending.md) and [Contributing](CONTRIBUTING.md).
 
 [MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

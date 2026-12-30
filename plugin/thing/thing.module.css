@@ -1,0 +1,54 @@
+.card {
+	margin-block: 1em;
+	min-width: 0;
+	border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+	border-radius: 12px;
+	overflow: hidden;
+	background: var(--semantic-color-background-canvas);
+}
+.link {
+	margin-block: 0.5em;
+}
+.open {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.4em;
+	max-width: 100%;
+	padding: 0;
+	border: 0;
+	color: inherit;
+	background: none;
+	font: inherit;
+	cursor: pointer;
+	text-align: start;
+}
+.card > .open {
+	padding: 8px 12px;
+	font-size: 0.91em;
+	font-weight: 550;
+}
+.open > span:first-child {
+	overflow-wrap: anywhere;
+}
+.open:hover > span:first-child,
+.link > .open > span:first-child {
+	text-decoration: underline;
+}
+.open > span:last-child,
+.note {
+	opacity: 0.7;
+}
+.card > .note {
+	padding: 8px 12px;
+}
+.frame {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow: auto;
+	border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+	font-size: 14px;
+	line-height: 1.45;
+}

@@ -35,7 +35,7 @@ function classify(block: MarkdownBlock, catalog: Catalog): Mark {
 	const def = catalog.get(tag);
 	if (def?.kind === "inline") return normal;
 	// Markdown-only consumers do not also expose a new tag.
-	if (def?.fromBlock) return literal;
+	if (def?.fromBlock && !def.allowTag) return literal;
 	// Unknown standalone components should not disappear if their plugin is missing.
 	if (!def || def.name !== name) return /^<\/?[A-Z][A-Za-z0-9]*(?:[ \t][^<>]*)?\/?[>]$/.test(s) ? literal : normal;
 	if (s.length > 1024) return literal;
@@ -60,11 +60,17 @@ function classify(block: MarkdownBlock, catalog: Catalog): Mark {
 		el?.type !== "element" ||
 		el.name !== tag ||
 		el.children.length ||
-		seen.size !== Object.keys(el.attributes).length ||
-		!valid(def, el.attributes)
+		seen.size !== Object.keys(el.attributes).length
 	)
 		return literal;
-	return { kind: def.kind === "container" ? "open" : "block", def, attributes: el.attributes };
+	// Elanor namespaces HTML ids. A block's id is data, never a DOM id. Undo exactly
+	// one namespace before schema validation, and leave the Markdown tree untouched.
+	const attrs = el.attributes;
+	const attributes = attrs.id?.startsWith("user-content-")
+		? { ...attrs, id: attrs.id.slice("user-content-".length) }
+		: attrs;
+	if (!valid(def, attributes)) return literal;
+	return { kind: def.kind === "container" ? "open" : "block", def, attributes };
 }
 // Scope the identity cache to a registry snapshot. Reloading a plugin must not
 // leave the old functions attached to settled blocks.

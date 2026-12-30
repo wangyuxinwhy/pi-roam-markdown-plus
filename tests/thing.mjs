@@ -1,0 +1,156 @@
+import assert from "node:assert/strict";
+import { resolve } from "node:path";
+import { BACKGROUND_CONTEXT as ctx, sessionOf, uuidv7, SIGN_IN_STORAGE } from "@earendil-works/pi-roam/v1";
+import { DocumentKind, DocumentView } from "@earendil-works/pi-roam/v1/markdown-documents";
+import { makeThing, makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
+import { SignIns } from "@earendil-works/pi-roam/v1/server/sign-in";
+import { SessionWorkspace, SessionControl } from "@earendil-works/pi-roam/v1/sessions";
+import {
+	openPage,
+	owner,
+	person,
+	DESKTOP,
+	TEST_MODEL_PROVIDER,
+	testModelProvider,
+} from "@earendil-works/pi-roam/v1/testing";
+import { ThingsStore } from "../../node_modules/@earendil-works/pi-roam/dist/src/things/contract.server.js";
+
+const plugins = [TEST_MODEL_PROVIDER, resolve("plugin")];
+const page = await openPage({ plugins, as: owner, viewport: DESKTOP }, ctx);
+try {
+	const { browser: b, server, as: by } = page;
+	const root = (fn) => server.host.root(fn, ctx);
+	const pi = await root(async (c) => (await c.get(Things, {})).pi({}, c));
+	const { thing } = await root(async (c) =>
+		makeThing(
+			await c.get(Things, {}),
+			DocumentKind,
+			{
+				workspace: pi,
+				name: "Fixture",
+				input: { markdown: "Initial text" },
+				by: { kind: "person", person: by.person },
+			},
+			c,
+		),
+	);
+	const demo = [
+		"Before",
+		`![Preview](thing://${thing})`,
+		"Between",
+		`<Thing id="${thing}" view="${DocumentView}" height="284" />`,
+		`[Open original](thing://${thing})`,
+		`<Thing id="${thing}" view="missing.view" />`,
+		`<Thing id="${uuidv7()}" />`,
+		"After",
+	].join("\n\n");
+	const provider = await testModelProvider(server, { workspace: pi, by, script: [demo] }, ctx);
+	const { workspace } = await root(async (c) =>
+		makeWorkspace(
+			await c.get(Things, {}),
+			SessionWorkspace,
+			{
+				workspace: pi,
+				name: "Things",
+				input: { model: { provider, model: "faux-1", thinking: "off" }, location: null },
+				by: { kind: "person", person: by.person },
+			},
+			c,
+		),
+	);
+	const session = sessionOf(workspace);
+	await page.open("/at/w/" + workspace);
+	await root(async (c) =>
+		(await c.get(SessionControl, { session })).send({ requestId: uuidv7(), text: "Show the document", author: by }, c),
+	);
+	async function wait(expr) {
+		for (let i = 0; i < 170; i++) {
+			if (await b.evaluate(expr)) return;
+			await new Promise((r) => setTimeout(r, 100));
+		}
+		assert.fail(
+			expr + " " + (await b.evaluate("document.body.innerText.slice(-800)")) + JSON.stringify(b.errors).slice(0, 500),
+		);
+	}
+	const foot = "[data-transcript-answer-foot]";
+	const rendered = "[data-md-thing-view] [data-markdown-documents-text]";
+	const docs = `Array.from(document.querySelectorAll('${rendered}'))`;
+	const both = (text) => wait(`${docs}.length===2 && ${docs}.every(el=>el.textContent.includes('${text}'))`);
+	await wait(`!!document.querySelector('${foot}')`);
+	await both("Initial text");
+	await wait("!!document.querySelector('[data-md-thing-unavailable]')");
+	assert.deepEqual(
+		await b.evaluate(`Array.from(document.querySelectorAll('[data-md-thing-view]'),el=>el.style.height)`),
+		["420px", "284px"],
+	);
+	assert.equal(await b.evaluate('document.querySelectorAll("[data-md-thing-open]").length'), 4);
+	await server.host.root(
+		async (c) =>
+			(await c.get(DocumentKind.contract, { workspace: pi, thing })).writeText({ markdown: "Updated text" }, c),
+		ctx,
+		{ principal: by },
+	);
+	await both("Updated text");
+	await b.evaluate("Object.defineProperty(navigator.clipboard,'writeText',{value:async t=>{window.copied=t}});true");
+	await b.evaluate(`document.querySelector('${foot} button').click();true`);
+	await wait("typeof window.copied==='string'");
+	assert.equal(await b.evaluate("window.copied"), demo);
+	await b.reload();
+	await both("Updated text");
+	await b.evaluate(
+		`Array.from(document.querySelectorAll('[data-md-thing-open]')).find(el=>el.textContent.includes('Open original')).click();true`,
+	);
+	await wait("document.querySelectorAll('[data-markdown-documents-text]').length===3");
+	assert.deepEqual(b.errors, []);
+	console.log(
+		"PASS: native document embeds, explicit view and height, link to original, live update, missing target, copy and reload",
+	);
+
+	// A session viewer can read this answer without necessarily having access to its target.
+	const reader = await person(server, { name: "Reader", in: [workspace], role: "viewer" }, ctx);
+	const setRole = (role) =>
+		root(async (c) =>
+			(await c.get(ThingsStore, {})).setRole(
+				{
+					workspace,
+					thing,
+					party: { kind: "person", person: reader.person },
+					role,
+					source: { kind: "manual" },
+					by: { kind: "plugin", plugin: "pi.testing" },
+				},
+				c,
+			),
+		);
+	await setRole("none");
+	const issued = await root(async (c) =>
+		(await c.get(SignIns, {})).issue(
+			{
+				person: reader.person,
+				name: reader.name,
+				provider: "test",
+				subject: reader.person,
+				label: "reader",
+				kind: "browser",
+			},
+			c,
+		),
+	);
+	await page.open("/_pi-roam/signed-in");
+	await b.evaluate(`localStorage.setItem(${JSON.stringify(SIGN_IN_STORAGE)},${JSON.stringify(issued.token)});true`);
+	await page.open("/at/w/" + workspace);
+	const denied = () =>
+		wait(
+			"document.querySelectorAll('[data-md-thing-unavailable]').length === 5 && !document.querySelector('[data-md-thing-open]')",
+		);
+	await denied();
+	await setRole("viewer");
+	await both("Updated text");
+	await setRole("none");
+	await denied();
+	assert.equal(await b.evaluate(`document.body.innerText.includes('Updated text')`), false);
+	assert.deepEqual(b.errors, []);
+	console.log("PASS: denial, session grant and live revocation for another reader");
+} finally {
+	await page.close(ctx);
+}

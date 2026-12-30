@@ -37,6 +37,8 @@ try {
 	assert.ok(first.includes("edic.audio"));
 	assert.ok(first.includes('![Title](outputs/image.png "Optional caption")'));
 	assert.ok(first.includes("edic.image"));
+	assert.ok(first.includes('![Title](thing://ID)') && first.includes('<Thing id="ID"'));
+	assert.ok(first.includes("edic.thing") && !first.includes("No custom tags"));
 	assert.ok(first.includes("Automatic:") && !first.includes("<Term"));
 	assert.match(first, /pi__docs__tools__read/);
 	assert.equal(await read(), first);
