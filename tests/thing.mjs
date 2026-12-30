@@ -41,7 +41,7 @@ try {
 		`<Thing id="${thing}" view="${DocumentView}" height="284" />`,
 		`[Open original](thing://${thing})`,
 		`<Thing id="${thing}" view="missing.view" />`,
-		`<Thing id="${uuidv7()}" />`,
+		`<Thing id="${uuidv7()}" label="Missing" height="520" />`,
 		"After",
 	].join("\n\n");
 	const provider = await testModelProvider(server, { workspace: pi, by, script: [demo] }, ctx);
@@ -79,6 +79,7 @@ try {
 	await wait(`!!document.querySelector('${foot}')`);
 	await both("Initial text");
 	await wait("!!document.querySelector('[data-md-thing-unavailable]')");
+	await wait(`!!document.querySelector('[data-md-thing-status="missingView"]')`);
 	assert.deepEqual(
 		await b.evaluate(`Array.from(document.querySelectorAll('[data-md-thing-view]'),el=>el.style.height)`),
 		["420px", "284px"],
@@ -143,14 +144,36 @@ try {
 		wait(
 			"document.querySelectorAll('[data-md-thing-unavailable]').length === 5 && !document.querySelector('[data-md-thing-open]')",
 		);
-	await denied();
+	const checkPlaceholders = async () => {
+		await denied();
+		const states = await b.evaluate(`Array.from(document.querySelectorAll('[data-md-thing-unavailable]'), el => ({
+			text: el.textContent, width: el.offsetWidth, height: el.offsetHeight,
+			icon: !!el.querySelector('svg[aria-hidden="true"]')
+		}))`);
+		const message = "引用的内容不可用";
+		assert.deepEqual(
+			states.map((s) => s.text),
+			[`Preview · ${message}`, message, `Open original · ${message}`, message, `Missing · ${message}`],
+		);
+		assert.ok(states.every((s) => s.icon && s.height > 0 && s.height < 100));
+		assert.ok(states[2].width < states[0].width, "link stays compact beside collapsed embeds");
+		assert.equal(states[0].width, states[1].width);
+		assert.equal(await b.evaluate(`document.body.innerText.includes('Updated text')`), false);
+	};
+	await checkPlaceholders();
 	await setRole("viewer");
 	await both("Updated text");
 	await setRole("none");
-	await denied();
-	assert.equal(await b.evaluate(`document.body.innerText.includes('Updated text')`), false);
+	await checkPlaceholders();
 	assert.deepEqual(b.errors, []);
 	console.log("PASS: denial, session grant and live revocation for another reader");
+
+	await setRole("viewer");
+	await both("Updated text");
+	await root(async (c) => (await c.get(ThingsStore, {})).remove({ workspace: pi, thing }, c));
+	await checkPlaceholders();
+	assert.deepEqual(b.errors, []);
+	console.log("PASS: live deletion collapses panels and link badge, preserving only answer labels");
 } finally {
 	await page.close(ctx);
 }

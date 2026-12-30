@@ -28,13 +28,62 @@ function usePlace(session: SessionId, thing: ThingId) {
 	if (workspace && visible?.letIn && !visible.hidden) return { workspace, name: visible.name };
 }
 
+const messages = { loading: "加载中…", unavailable: "引用的内容不可用", missingView: "视图不可用" };
+
+// Only the answer's own label may outlive access to the target.
+function Placeholder({
+	state,
+	variant,
+	label,
+}: {
+	state: keyof typeof messages;
+	variant: "badge" | "panel" | "inset";
+	label?: string;
+}) {
+	return (
+		<div
+			className={`${css.status} ${css[variant]}`}
+			data-md-thing-status={state}
+			data-md-thing-unavailable={state === "unavailable" ? "" : undefined}
+		>
+			<svg
+				aria-hidden="true"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth="2"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			>
+				{state === "loading" ? (
+					<>
+						<circle cx="12" cy="12" r="9" />
+						<path d="M12 7v5l3 2" />
+					</>
+				) : (
+					<path d="M13 7l3-3a3.54 3.54 0 0 1 5 5l-3 3M11 17l-3 3a3.54 3.54 0 0 1-5-5l3-3M4 4l3 3M10 2v3M2 10h3M20 20l-3-3M14 22v-3M22 14h-3" />
+				)}
+			</svg>
+			<span>
+				{label && (
+					<>
+						<bdi>{label}</bdi> ·{" "}
+					</>
+				)}
+				{messages[state]}
+			</span>
+		</div>
+	);
+}
+
 function Live({ target, view, height }: { target: Subject; view?: ViewId; height: number }) {
 	const pick = useViewOrder(target, { where: "tab", asked: view });
 	const [piece, setPiece] = useState<readonly string[]>([]);
-	if (pick.kind === "loading") return null;
+	if (pick.kind === "loading") return <Placeholder state="loading" variant="inset" />;
 	// A kind without a view can still open in the side pane. Never substitute a
 	// management/settings screen for an absent or unoffered view inside prose.
-	if (pick.kind !== "view" || (view && view !== pick.shown.entry.id)) return <div className={css.note}>视图不可用</div>;
+	if (pick.kind !== "view" || (view && view !== pick.shown.entry.id))
+		return <Placeholder state="missingView" variant="inset" />;
 	return (
 		<div className={css.frame} style={{ height }} data-md-thing-view={pick.shown.entry.id}>
 			<Inside value={true}>
@@ -50,16 +99,10 @@ function Reference({ session, attributes }: { session: SessionId; attributes: El
 	const at = usePlace(session, thing);
 	const side = useSessionSide();
 	const links = useLinks();
-	const nested = use(Inside);
-	if (at === "loading") return <span className={css.note}>加载中…</span>;
-	if (!at)
-		return (
-			<span data-md-thing-unavailable="" className={css.note}>
-				对象不可用
-			</span>
-		);
+	const link = use(Inside) || attributes.mode === "link";
+	if (!at || at === "loading")
+		return <Placeholder state={at ?? "unavailable"} variant={link ? "badge" : "panel"} label={attributes.label} />;
 	const target: Subject = { kind: "thing", workspace: at.workspace, thing };
-	const link = nested || attributes.mode === "link";
 	const open = () => (side ? side.open(thing) : links.open(target));
 	return (
 		<div className={link ? css.link : css.card} data-md-thing={thing}>
@@ -80,7 +123,14 @@ function Reference({ session, attributes }: { session: SessionId; attributes: El
 }
 
 function ThingEmbed({ scope, attributes }: ElementProps) {
-	if (!scope?.session) return <span>{attributes.label ?? "对象不可用"}</span>;
+	if (!scope?.session)
+		return (
+			<Placeholder
+				state="unavailable"
+				variant={attributes.mode === "link" ? "badge" : "panel"}
+				label={attributes.label}
+			/>
+		);
 	return <Reference session={scope.session} attributes={attributes} />;
 }
 

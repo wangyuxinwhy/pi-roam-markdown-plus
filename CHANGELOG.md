@@ -1,5 +1,9 @@
 # Changes
 
+## 0.7.1 — Thing placeholders
+
+- Unavailable embeds collapse to a small panel and links to a compact badge. Both keep only labels supplied in the answer, never a previously visible Thing name. Loading and missing views use the same styling.
+
 ## 0.7.0 — Live Thing embeds
 
 - New `edic.thing` plugin: standalone `thing://` links, live embeds and `<Thing id="…" />` use native Roam views and reader access. No per-kind adaptation is required.
