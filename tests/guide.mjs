@@ -1,0 +1,121 @@
+import assert from "node:assert/strict";
+import { cp, mkdtemp, rm, rename } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { resolve, join } from "node:path";
+import { BACKGROUND_CONTEXT as ctx } from "@earendil-works/pi-roam/v1";
+import { TEST_MODEL_PROVIDER, testHarness, testServer, builtInPlugin } from "@earendil-works/pi-roam/v1/testing";
+import { fauxAssistantMessage, fauxToolCall } from "@earendil-works/pi-roam/v1/worker";
+import { usage } from "../plugin/core/contract.worker.ts";
+
+import { termSpec } from "../plugin/glossary/spec.ts";
+assert.match(usage(termSpec), /^Automatic:/);
+const probe = { name: "Probe", kind: "block", schema: { level: { values: ["ok"] } } };
+for (const example of [{ level: "bad" }, { level: "{js}" }, { level: "ok", onclick: "x" }]) {
+	assert.equal(usage({ ...probe, guide: { when: "Test", example } }), undefined);
+}
+const dir = await mkdtemp(join(tmpdir(), "md-guide-"));
+const plugin = join(dir, "plugin"),
+	worker = join(plugin, "audio/worker.ts"),
+	off = join(dir, "provider.ts");
+let t, h;
+async function read() {
+	h.respond([fauxAssistantMessage("ok")]);
+	assert.equal((await h.ask("Hello", ctx)).status, "done");
+	return h.sections().get("markdown_plus");
+}
+try {
+	await cp(resolve("plugin"), plugin, { recursive: true });
+	t = await testServer({ plugins: [plugin, TEST_MODEL_PROVIDER] }, ctx);
+	h = await testHarness(
+		t,
+		{ plugins: [plugin, builtInPlugin("subagents"), builtInPlugin("docs")], settings: "agent thing" },
+		ctx,
+	);
+	const first = await read();
+	assert.doesNotMatch(first, /<Compare|<Panel|edic\.markdown\.examples|container tag/);
+	assert.ok(first.includes("![Listen](outputs/file.wav)"));
+	assert.ok(first.includes("edic.audio"));
+	assert.ok(first.includes('![Title](outputs/image.png "Optional caption")'));
+	assert.ok(first.includes("edic.image"));
+	assert.ok(first.includes("Automatic:") && !first.includes("<Term"));
+	assert.match(first, /pi__docs__tools__read/);
+	assert.equal(await read(), first);
+	console.log("PASS: new conversation, stable instructions, docs available");
+	let child, main;
+	h.respond([
+		fauxAssistantMessage(
+			[
+				fauxToolCall("codemode", {
+					code: 'return await tools.pi__subagents__tools__spawn({name:"mdchild",task:"Check the guide",tools:[],once:true});',
+				}),
+			],
+			{ stopReason: "toolUse" },
+		),
+		(input, options) => {
+			child = {
+				session: options.sessionId,
+				guide: input.messages.find((m) => m.role === "system" && m.sections?.markdown_plus)?.sections
+					.markdown_plus,
+			};
+			return fauxAssistantMessage("checked");
+		},
+		(_, options) => {
+			main = options.sessionId;
+			return fauxAssistantMessage("ok");
+		},
+	]);
+	assert.equal((await h.ask("Ask a subagent", ctx)).status, "done");
+	assert.ok(child?.session && main && child.session !== main);
+	assert.match(h.results()[0].text, /checked/);
+	assert.ok(child.guide.includes("![Listen](outputs/file.wav)"));
+	assert.doesNotMatch(child.guide, /<Compare|<Panel|edic\.markdown\.examples/);
+	assert.doesNotMatch(child.guide, /pi__docs__tools__read/);
+	console.log("PASS: zero-tool subagent gets MD+ without a forbidden tool recommendation");
+	await rename(worker, off);
+	await t.apply(ctx);
+	await h.reload(ctx);
+	assert.doesNotMatch(await read(), /outputs\/file\.wav|edic\.audio/);
+	console.log("PASS: no stale section after removing provider");
+	await rename(off, worker);
+	await t.apply(ctx);
+	await h.reload(ctx);
+	assert.equal(await read(), first);
+	await h.restart(ctx);
+	assert.equal(await read(), first);
+	async function useBook(code) {
+		h.respond([
+			fauxAssistantMessage([fauxToolCall("codemode", { code })], { stopReason: "toolUse" }),
+			fauxAssistantMessage("ok"),
+		]);
+		await h.ask("Glossary test", ctx);
+		const result = h.results().at(-1);
+		assert.equal(result.isError, false, result.text);
+		return result.text;
+	}
+	for (const term of ["自定义测试词A", "自定义测试词B"]) {
+		const out = await useBook(
+			"return await tools.edic__glossary__book__add(" +
+				JSON.stringify({ term, definition: "定义不进入系统提示" }) +
+				")",
+		);
+		assert.ok(out.includes(term));
+	}
+	await h.restart(ctx);
+	const search = await useBook('return await tools.edic__glossary__book__search({query:"自定义测试词"})');
+	assert.match(search, /自定义测试词A/);
+	assert.match(search, /自定义测试词B/);
+	assert.equal(await read(), first);
+	console.log("PASS: Agent creates then extends book, searches it, no entries added to prompt");
+	assert.equal(h.errors.length, 0);
+	console.log("PASS: existing conversation picks up restored provider, worker restart");
+} finally {
+	try {
+		await h?.close(ctx);
+	} finally {
+		try {
+			await t?.close(ctx);
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
+	}
+}

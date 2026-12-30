@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "edic.markdown",
+	"title": "Markdown+",
+	"version": "0.5.1",
+	"description": "Native answer blocks and inline annotations for the optional Transcript AnswerBody slot.",
+	"requires": ["pi.transcript"]
+}

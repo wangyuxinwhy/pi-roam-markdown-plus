@@ -1,0 +1,7 @@
+{
+	"name": "edic.embed",
+	"title": "Markdown+ · 资源",
+	"requires": ["edic.markdown", "pi.sessions", "pi.files", "pi.transcript"],
+	"description": "Workspace embed for Markdown+",
+	"version": "0.2.0"
+}

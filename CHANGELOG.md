@@ -1,0 +1,12 @@
+# Changes
+
+## 0.6.1 — Source preview
+
+First standalone source snapshot. The version belongs to the package, not to each plugin.
+
+- The core (0.5.1) adds inline annotations and standalone block renderers to assistant answers. The prototype Panel and Compare plugins are not included.
+- Glossary (0.2.0) supports aliases, translations, pronunciation, reference links and reader feedback. It reads the earlier book format and migrates it to version 2; disabling a plugin is not a data rollback.
+- Embed (0.2.0) resolves conversation-relative files with the reader's access. Audio (0.1.0) plays on demand. Image (0.1.0) previews visible images and supports fullscreen inspection.
+- This snapshot targets a single macOS distribution of Pi Roam. It includes the two required Transcript diffs, hash checks and a manual rollback tool. No upstream changes or npm package are required from this project.
+
+The in-app interface is primarily in Simplified Chinese. No diagram renderer or other experiments are bundled.

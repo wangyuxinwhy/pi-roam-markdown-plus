@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+# Keep upstream context lines (including whitespace on blank lines) intact.
+*.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab

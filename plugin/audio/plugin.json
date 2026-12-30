@@ -1,0 +1,7 @@
+{
+	"name": "edic.audio",
+	"title": "Markdown+ · 音频",
+	"description": "Workspace audio for Markdown+",
+	"version": "0.1.0",
+	"requires": ["edic.embed", "edic.markdown", "pi.files"]
+}
