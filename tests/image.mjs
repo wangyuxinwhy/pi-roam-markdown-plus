@@ -140,6 +140,12 @@ try {
 		"Object.defineProperty(navigator.clipboard,'write',{value:async items=>{const img=await items[0].getType('image/png');const bitmap=await createImageBitmap(img);window.pixels=[bitmap.width,bitmap.height];bitmap.close()}});true",
 	);
 	await menu();
+	assert.deepEqual(
+		await b.evaluate(
+			`Array.from(document.querySelectorAll('[role=menuitem]'),n=>[n.innerText.trim(),!!n.querySelector('svg')])`,
+		),
+		[["Copy image", true], ["Open in sidebar", true], ["Download image", true]],
+	);
 	await b.click("[data-picture-copy]");
 	await waitFor("!!window.pixels");
 	assert.deepEqual(await b.evaluate("window.pixels"), [1440, 720]);
@@ -178,7 +184,7 @@ try {
 	await new Promise((r) => setTimeout(r, 400));
 	assert.ok(await b.evaluate("document.querySelector('[data-md-picture]').getBoundingClientRect().right < 0"));
 	assert.equal(await count(image), 0);
-	assert.ok(await b.evaluate("document.querySelector('[data-picture-load]').innerText.includes('查看图片')"));
+	assert.ok(await b.evaluate("document.querySelector('[data-picture-load]').innerText.includes('View image')"));
 	await b.call("Page.removeScriptToEvaluateOnNewDocument", { identifier });
 	await b.evaluate("window.testSheet.replaceSync('');true");
 	await loaded();
@@ -186,7 +192,7 @@ try {
 	truncateSync(filename, 17 * 1024 * 1024);
 	await b.reload();
 	await ready();
-	await waitFor("document.querySelector('[data-picture-load]')?.innerText.includes('加载大图')");
+	await waitFor("document.querySelector('[data-picture-load]')?.innerText.includes('Load image')");
 	assert.equal(await count(image), 0);
 	assert.equal(
 		await b.evaluate("performance.getEntriesByType('resource').filter(e=>e.decodedBodySize>16777216).length"),

@@ -1,5 +1,10 @@
 # Changes
 
+## 0.9.1 — Keep the panel header in place while resizing
+
+- Keep the bottom grip under the pointer while resizing File, Directory and Thing panels, including at the end of a conversation. Check screen positions during the drag and after release, not just the new height.
+- Pair menu actions with icons and concise English labels. Distinguish copying a source excerpt from copying a path or link. Keep compact toolbar icons with English tooltips and accessible names.
+
 ## 0.9.0 — Workspace files, directories and resizable embeds
 
 - Add standalone `File` and `Directory` blocks. Read numbered source excerpts, switch between text previews and source, or browse a folder and preview files in place. References use the current reader's Files access.

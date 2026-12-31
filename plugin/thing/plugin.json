@@ -1,7 +1,7 @@
 {
 	"name": "edic.thing",
 	"title": "Markdown+ · Thing",
-	"version": "0.3.0",
+	"version": "0.3.1",
 	"description": "Open or embed a live Roam Thing in an assistant answer using its native view.",
 	"requires": ["edic.markdown", "pi.things", "pi.transcript"]
 }

@@ -161,6 +161,12 @@ try {
  }`);
 	await waitFor(a + ".paused&&" + a + ".currentTime>=7");
 	await menu();
+	assert.deepEqual(
+		await b.evaluate(
+			`Array.from(document.querySelectorAll('[data-md-options] > :is(button,label)'),n=>[n.querySelector('span')?.textContent.trim(),!!n.querySelector('svg')])`,
+		),
+		["Playback speed", "Loop", "Volume", "Open in sidebar", "Download audio"].map((s) => [s, true]),
+	);
 	await b.evaluate(`{
  const speed=document.querySelector('[data-md-options] select');
  speed.value="1.5";speed.dispatchEvent(new Event("change",{bubbles:true}));

@@ -130,3 +130,15 @@
 	border-top: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
 	margin-block: var(--semantic-dimension-space-gap-small);
 }
+
+.menu .item span {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	white-space: nowrap;
+}
+.menu .item span svg {
+	width: var(--semantic-dimension-size-icon);
+	height: var(--semantic-dimension-size-icon);
+	color: var(--semantic-color-icon-secondary);
+}

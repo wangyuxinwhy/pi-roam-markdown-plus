@@ -3,5 +3,5 @@
 	"title": "Markdown+ · 资源",
 	"requires": ["edic.markdown", "pi.sessions", "pi.files", "pi.transcript"],
 	"description": "Preview workspace files and browse directories directly in answers.",
-	"version": "0.3.0"
+	"version": "0.3.1"
 }

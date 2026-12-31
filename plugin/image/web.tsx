@@ -4,6 +4,8 @@ import {
 	Components,
 	useComponent,
 	useSheet,
+	ImageIcon,
+	RefreshIcon,
 	MoreHorizIcon,
 	Menu,
 	DownloadIcon,
@@ -15,6 +17,7 @@ import type { ImageViewerItem } from "@earendil-works/elanor-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PicturePresentation, Resource, type PlayerProps } from "../embed/contract.web.ts";
 import { enhance, type ElementProps } from "../core/contract.web.ts";
+import { SymbolIcon } from "../core/symbols.tsx";
 import { picture } from "./spec.ts";
 import css from "./picture.module.css";
 
@@ -119,16 +122,15 @@ function PictureBlock({ preview, label, path, caption, open, pending }: PlayerPr
 					onClick={() => request((n) => ({ count: n.count + 1, large: phase === "large" }))}
 					data-picture-load=""
 				>
+					{phase === "failed" || phase === "denied" ? <RefreshIcon /> : <ImageIcon />}
 					{label} ·{" "}
-					{phase === "failed"
-						? "无法显示，点击重试"
-						: phase === "denied"
-							? "重试"
-							: phase === "large"
-								? "加载大图"
-								: phase === "loading"
-									? "加载中"
-									: "查看图片"}
+					{phase === "failed" || phase === "denied"
+						? "Retry"
+						: phase === "large"
+							? "Load image"
+							: phase === "loading"
+								? "Loading…"
+								: "View image"}
 				</Button>
 			)}
 			{pic && (label !== file || caption) && (
@@ -190,9 +192,9 @@ function Shown({
 				canvas.toBlob((blob) => (blob ? resolve(blob) : reject()), "image/png"),
 			);
 			await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
-			report("已复制图片");
+			report("Image copied");
 		} catch {
-			report("无法复制，请下载图片");
+			report("Copy failed. Try downloading the image.");
 		}
 	}
 	return (
@@ -201,7 +203,7 @@ function Shown({
 				<ImageViewer.Trigger
 					className={css.trigger}
 					data-picture-view=""
-					aria-label={"放大 · " + label}
+					aria-label={"View full screen · " + label}
 					handle={handle}
 					index={0}
 					pictures={pictures}
@@ -211,8 +213,8 @@ function Shown({
 				<Menu.Root>
 					<Menu.Trigger
 						render={<IconButton hierarchy="secondary" />}
-						aria-label={"更多操作 · " + label}
-						title="更多操作"
+						aria-label={"More actions · " + label}
+						title="More actions"
 						className={css.more}
 						data-picture-more=""
 					>
@@ -220,21 +222,21 @@ function Shown({
 					</Menu.Trigger>
 					<Menu.Portal>
 						<Menu.Positioner align="end" sideOffset={4}>
-							<Menu.Popup aria-label="图片选项">
+							<Menu.Popup aria-label="Image options">
 								{typeof ClipboardItem !== "undefined" &&
 									typeof navigator.clipboard?.write === "function" &&
 									pic.width * pic.height <= 24000000 && (
-										<Menu.Item data-picture-copy="" onClick={copy}>
-											复制图片
+										<Menu.Item icon={<SymbolIcon name="ContentCopy" />} data-picture-copy="" onClick={copy}>
+											Copy image
 										</Menu.Item>
 									)}
 								{open && (
 									<Menu.Item icon={<DockToRightIcon />} data-picture-open="" onClick={open}>
-										打开原件
+										Open in sidebar
 									</Menu.Item>
 								)}
 								<Menu.Item icon={<DownloadIcon />} data-picture-save="" onClick={save}>
-									下载
+									Download image
 								</Menu.Item>
 							</Menu.Popup>
 						</Menu.Positioner>
@@ -253,13 +255,13 @@ function Shown({
 			>
 				<ImageViewer.Popup zoom={{}} label={() => label} data-md-full="">
 					<ImageViewer.Picture />
-					<ImageViewer.Zoom aria-label="缩放">
-						<ImageViewer.ZoomOut aria-label="缩小" />
+					<ImageViewer.Zoom aria-label="Zoom">
+						<ImageViewer.ZoomOut aria-label="Zoom out" />
 						<ImageViewer.ZoomLevel />
-						<ImageViewer.ZoomIn aria-label="放大" data-picture-zoom="" />
-						<ImageViewer.ZoomReset aria-label="适应窗口" />
+						<ImageViewer.ZoomIn aria-label="Zoom in" data-picture-zoom="" />
+						<ImageViewer.ZoomReset aria-label="Fit to window" />
 					</ImageViewer.Zoom>
-					<ImageViewer.Close aria-label="关闭" data-picture-close="" />
+					<ImageViewer.Close aria-label="Close" data-picture-close="" />
 				</ImageViewer.Popup>
 			</ImageViewer.Root>
 		</>

@@ -138,10 +138,10 @@ function Reference({ session, attributes }: { session: SessionId; attributes: El
 				title={title}
 				meta={kind}
 				height={Number(attributes.height ?? 420)}
-				copy={{ value: `thing://${thing}`, label: "复制对象链接" }}
+				copy={{ value: `thing://${thing}`, label: "Copy link" }}
 				menu={
 					<Menu.Item icon={side ? <DockToRightIcon /> : <OpenInFullIcon />} onClick={open} data-md-thing-open="">
-						{side ? "在侧栏打开" : "打开原件"}
+						{side ? "Open in sidebar" : "Open original"}
 					</Menu.Item>
 				}
 			>

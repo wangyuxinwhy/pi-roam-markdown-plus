@@ -89,6 +89,48 @@ try {
 	assert.equal(await b.evaluate('document.querySelectorAll("[data-md-thing-open]").length'), 1);
 	const frames = `Array.from(document.querySelectorAll('[data-md-body]'))`;
 	const handle = "[data-md-panel] [role=separator]";
+	// The host may pin the transcript after release. The CSS height can pass
+	// while the handle stays still and the heading moves instead.
+	const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+	async function drag(index, dy, fast = false) {
+		const pos = () =>
+			b.evaluate(`(()=>{const knob=Array.from(document.querySelectorAll('${handle}')).at(${index});
+   const r=knob.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,top:knob.closest('[data-md-panel]').getBoundingClientRect().top};})()`);
+		const initial = await pos();
+		const mouse = (type, delta, buttons) =>
+			b.call("Input.dispatchMouseEvent", {
+				type,
+				x: initial.x,
+				y: initial.y + delta,
+				button: "left",
+				buttons,
+				clickCount: 1,
+			});
+		async function check(delta) {
+			const actual = await pos();
+			assert.ok(Math.abs(actual.top - initial.top) <= 1, `header moved from ${initial.top} to ${actual.top}`);
+			assert.ok(Math.abs(actual.y - initial.y - delta) <= 1, `grip moved ${actual.y - initial.y}, expected ${delta}`);
+		}
+		await mouse("mousePressed", 0, 1);
+		if (!fast) {
+			await mouse("mouseMoved", dy / 2, 1);
+			await sleep(60);
+			await check(dy / 2);
+		}
+		await mouse("mouseMoved", dy, 1);
+		if (!fast) {
+			await sleep(60);
+			await check(dy);
+		}
+		await mouse("mouseReleased", dy, 0);
+		await sleep(350);
+		await check(dy);
+	}
+	await sleep(400);
+	await drag(-1, 64, true);
+	await drag(-1, -128);
+	await drag(-1, 64);
+	console.log("PASS: fixed panel top and pointer-tracking grip at transcript end during drag and after fast release");
 	await b.evaluate(
 		`window.original=${docs}[0];document.querySelector('${handle}').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));true`,
 	);
@@ -99,27 +141,34 @@ try {
 	}
 	await b.evaluate(`document.querySelector('${handle}').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));true`);
 	await wait(`${frames}[0].style.height==='420px' && window.original===${docs}[0]`);
-	await b.evaluate(`document.querySelector('${handle}').scrollIntoView({block:'center'});true`);
-	await new Promise((r) => setTimeout(r, 350));
-	const grip = await b.box(handle);
-	const mouse = (type, dy, buttons) =>
-		b.call("Input.dispatchMouseEvent", {
-			type,
-			x: grip.x + grip.width / 2,
-			y: grip.y + grip.height / 2 + dy,
-			button: "left",
-			buttons,
-			clickCount: 1,
-		});
-	await mouse("mousePressed", 0, 1);
-	await mouse("mouseMoved", 42, 1);
-	await mouse("mouseReleased", 42, 0);
+	// Leave the end with a reader gesture, not a script scroll (the host can undo it).
+	const history = await b.box(handle);
+	await b.call("Input.dispatchMouseEvent", {
+		type: "mouseWheel",
+		x: history.x - 6,
+		y: 300,
+		deltaX: 0,
+		deltaY: history.y - 400,
+	});
+	await wait(`Math.abs(document.querySelector('${handle}').getBoundingClientRect().top - 400) <= 2`);
+	await sleep(350);
+	await drag(0, 42);
 	await wait(`${frames}[0].style.height==='462px' && ${frames}[1].style.height==='284px'`);
 	await b.evaluate(`document.querySelector('[data-md-panel-menu]').scrollIntoView({block:'center'});true`);
 	await new Promise((r) => setTimeout(r, 300));
 	await b.click("[data-md-panel-menu]");
 	await wait(`!!document.querySelector('[data-md-reset]')`);
 	await new Promise((r) => setTimeout(r, 250));
+	assert.deepEqual(
+		await b.evaluate(
+			`Array.from(document.querySelectorAll('[role=menuitem]'),n=>[n.innerText.trim(),!!n.querySelector('svg')])`,
+		),
+		[
+			["Open in sidebar", true],
+			["Copy link", true],
+			["Reset height · 420 px", true],
+		],
+	);
 	await b.click("[data-md-reset]");
 	await wait(`${frames}[0].style.height==='420px' && window.original===${docs}[0]`);
 	console.log(

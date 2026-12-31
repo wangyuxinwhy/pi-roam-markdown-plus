@@ -1,7 +1,10 @@
 // Private layout for the built-in embeds. Not an element, registry or host API.
 import { IconButton } from "@earendil-works/elanor-react";
 import { Menu, MoreHorizIcon, RestartAltIcon, ExpandLessIcon, ExpandMoreIcon } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useRef, useState, useId, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { useLayoutEffect, useEffect, useRef, useState, useId, type ReactNode } from "react";
+import { anchorResize } from "./resize.ts";
+import { SymbolIcon } from "./symbols.tsx";
 import css from "./panel.module.css";
 
 type Props = {
@@ -23,10 +26,13 @@ export function Panel({ icon, label, title, meta, actions, menu, children, heigh
 	const [measured, measure] = useState(0);
 	const body = useRef<HTMLDivElement>(null);
 	const id = useId();
-	const start = useRef<{ y: number; height: number; pointer: number; before: number | undefined } | undefined>(
-		undefined,
-	);
+	const start = useRef<
+		{ y: number; height: number; pointer: number; moved?: boolean; before: number | undefined } | undefined
+	>(undefined);
 	const current = custom ?? height;
+	const anchor = useRef<ReturnType<typeof anchorResize>>(undefined);
+
+	useLayoutEffect(() => () => anchor.current?.clear(), []);
 	useEffect(() => {
 		if (current !== undefined || closed || !body.current) return;
 		const observer = new ResizeObserver(([entry]) => {
@@ -42,24 +48,31 @@ export function Panel({ icon, label, title, meta, actions, menu, children, heigh
 		}
 	}, [notice]);
 	function toggle() {
+		anchor.current?.clear();
 		if (!closed) onCollapse?.();
 		collapse(!closed);
 	}
 	async function copyValue() {
 		try {
 			await navigator.clipboard.writeText(copy.value);
-			notify("已复制");
+			notify("Copied");
 		} catch {
-			notify("复制失败");
+			notify("Copy failed");
 		}
 	}
 	function reset() {
+		anchor.current?.clear();
 		resize(undefined);
 	}
 	function change(h: number) {
 		resize(Math.max(1, Math.min(4096, Math.round(h))));
 	}
-	const action = closed ? "展开内容" : "收起内容";
+	function resizeAtGrip(h: number) {
+		// Even a single fast move must commit before Transcript handles pointerup.
+		flushSync(() => change(h));
+		anchor.current?.restore();
+	}
+	const action = closed ? "Expand" : "Collapse";
 	return (
 		<section className={css.panel} data-md-panel="" aria-label={label}>
 			<div className={css.header}>
@@ -91,8 +104,8 @@ export function Panel({ icon, label, title, meta, actions, menu, children, heigh
 				<Menu.Root>
 					<Menu.Trigger
 						render={<IconButton hierarchy="tertiary" />}
-						aria-label={"更多操作 · " + label}
-						title="更多操作"
+						aria-label={"More actions · " + label}
+						title="More actions"
 						data-md-panel-menu=""
 					>
 						<MoreHorizIcon />
@@ -101,12 +114,12 @@ export function Panel({ icon, label, title, meta, actions, menu, children, heigh
 						<Menu.Positioner align="end">
 							<Menu.Popup>
 								{menu}
-								<Menu.Item onClick={copyValue} data-md-copy-ref="">
+								<Menu.Item icon={<SymbolIcon name="ContentCopy" />} onClick={copyValue} data-md-copy-ref="">
 									{copy.label}
 								</Menu.Item>
 								{custom !== undefined && (
 									<Menu.Item icon={<RestartAltIcon />} onClick={reset} data-md-reset="">
-										恢复初始高度{height ? ` · ${height} px` : ""}
+										Reset height{height ? ` · ${height} px` : ""}
 									</Menu.Item>
 								)}
 							</Menu.Popup>
@@ -128,18 +141,19 @@ export function Panel({ icon, label, title, meta, actions, menu, children, heigh
 				<div
 					className={css.grip}
 					role="separator"
-					aria-label="调整内容高度"
+					aria-label="Resize panel"
 					aria-controls={id}
 					aria-orientation="horizontal"
 					tabIndex={0}
 					aria-valuemin={0}
 					aria-valuemax={4096}
 					aria-valuenow={current ?? measured}
-					aria-valuetext={current ? `${current} px` : "自动"}
-					title="拖动或用上下方向键调整高度，双击恢复"
+					aria-valuetext={current ? `${current} px` : "Auto"}
+					title="Drag or use ↑ and ↓ to resize. Double-click to reset."
 					onPointerDown={(e) => {
 						if (e.button !== 0 || !e.isPrimary || !body.current) return;
 						e.currentTarget.setPointerCapture(e.pointerId);
+
 						start.current = {
 							y: e.clientY,
 							height: body.current.getBoundingClientRect().height,
@@ -149,14 +163,24 @@ export function Panel({ icon, label, title, meta, actions, menu, children, heigh
 					}}
 					onPointerMove={(e) => {
 						const d = start.current;
-						if (d?.pointer === e.pointerId && e.currentTarget.hasPointerCapture(e.pointerId))
-							change(d.height + e.clientY - d.y);
+						if (!d || d.pointer !== e.pointerId || !e.currentTarget.hasPointerCapture(e.pointerId) || !body.current)
+							return;
+						if (!d.moved) {
+							if (e.clientY === d.y) return;
+							d.moved = true;
+							anchor.current = anchorResize(body.current);
+						}
+						resizeAtGrip(d.height + e.clientY - d.y);
 					}}
 					onLostPointerCapture={() => {
+						if (start.current?.moved) anchor.current?.finish();
 						start.current = undefined;
 					}}
 					onPointerCancel={() => {
-						if (start.current) resize(start.current.before);
+						if (start.current?.moved) {
+							anchor.current?.clear();
+							resize(start.current.before);
+						}
 						start.current = undefined;
 					}}
 					onDoubleClick={reset}
@@ -166,10 +190,12 @@ export function Panel({ icon, label, title, meta, actions, menu, children, heigh
 							reset();
 						} else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
 							e.preventDefault();
-							change(
-								(body.current?.getBoundingClientRect().height ?? 0) +
-									(e.key === "ArrowDown" ? 1 : -1) * (e.shiftKey ? 80 : 24),
+							if (!body.current) return;
+							anchor.current = anchorResize(body.current);
+							resizeAtGrip(
+								body.current.getBoundingClientRect().height + (e.key === "ArrowDown" ? 1 : -1) * (e.shiftKey ? 80 : 24),
 							);
+							anchor.current?.finish();
 						}
 					}}
 				/>

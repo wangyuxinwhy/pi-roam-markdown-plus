@@ -1,5 +1,5 @@
 import { Button, IconButton } from "@earendil-works/elanor-react";
-import { CheckIcon, MoreHorizIcon, Popover } from "@earendil-works/pi-roam/v1/web";
+import { CheckIcon, DockToRightIcon, DownloadIcon, MoreHorizIcon, Popover } from "@earendil-works/pi-roam/v1/web";
 import { SymbolIcon } from "../core/symbols.tsx";
 
 import { useLayoutEffect, useRef, useState } from "react";
@@ -81,18 +81,20 @@ export function Player({ label, path, pending, open, download, url, knownDuratio
 					<Popover.Trigger
 						render={<IconButton hierarchy="tertiary" />}
 						data-md-more=""
-						aria-label={"更多操作 · " + title}
-						title="更多操作"
+						aria-label={"More actions · " + title}
+						title="More actions"
 					>
 						<MoreHorizIcon />
 					</Popover.Trigger>
 					<Popover.Portal>
 						<Popover.Positioner align="end" side="bottom" sideOffset={5}>
-							<Popover.Popup className={css.menu} data-md-options="" aria-label="音频选项">
+							<Popover.Popup className={css.menu} data-md-options="" aria-label="Audio options">
 								<label className={css.item}>
-									播放速度
+									<span>
+										<SymbolIcon name="Speed" /> Playback speed
+									</span>
 									<select
-										aria-label="播放速度"
+										aria-label="Playback speed"
 										value={rate}
 										onChange={(e) => {
 											const v = Number(e.currentTarget.value);
@@ -118,14 +120,18 @@ export function Player({ label, path, pending, open, download, url, knownDuratio
 									aria-pressed={loop}
 									onClick={() => repeat((v) => !v)}
 								>
-									循环播放
+									<span>
+										<SymbolIcon name="Repeat" /> Loop
+									</span>
 									{loop && <CheckIcon />}
 								</Button>
 								<label className={css.item}>
-									音量
+									<span>
+										<SymbolIcon name="VolumeUp" /> Volume
+									</span>
 									<input
 										type="range"
-										aria-label="音量"
+										aria-label="Volume"
 										min="0"
 										max="1"
 										step=".01"
@@ -146,7 +152,9 @@ export function Player({ label, path, pending, open, download, url, knownDuratio
 										onClick={open}
 										disabled={pending}
 									>
-										打开原件
+										<span>
+											<DockToRightIcon /> Open in sidebar
+										</span>
 									</Popover.Close>
 								)}
 								{download && (
@@ -157,7 +165,9 @@ export function Player({ label, path, pending, open, download, url, knownDuratio
 										onClick={download}
 										disabled={pending}
 									>
-										下载
+										<span>
+											<DownloadIcon /> Download audio
+										</span>
 									</Popover.Close>
 								)}
 							</Popover.Popup>
@@ -172,7 +182,8 @@ export function Player({ label, path, pending, open, download, url, knownDuratio
 					className={css.play}
 					data-md-play=""
 					disabled={pending && !playing}
-					aria-label={(playing ? "暂停" : "播放") + " · " + title}
+					title={playing ? "Pause" : "Play"}
+					aria-label={(playing ? "Pause" : "Play") + " · " + title}
 					onClick={toggle}
 				>
 					<SymbolIcon name={playing ? "Pause" : "PlayArrow"} />
@@ -182,7 +193,7 @@ export function Player({ label, path, pending, open, download, url, knownDuratio
 						<div style={{ width: (duration ? Math.min((at / duration) * 100, 100) : 0) + "%" }} />
 					</div>
 					<input
-						aria-label="播放进度"
+						aria-label="Seek"
 						data-md-seek=""
 						type="range"
 						min={0}

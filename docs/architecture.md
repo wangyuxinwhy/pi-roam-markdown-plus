@@ -22,6 +22,8 @@ The [source manifest](../plugin/package.json) lists nine plugins. `edic.markdown
 
 The shared [panel](../plugin/core/panel.tsx) is a private layout, not a tag or registry. It owns reader-local height and collapse state. A collapsed Thing keeps its native view mounted; a collapsed directory closes its selected preview. The header handles the resource, not the application's toolbar.
 
+[Resize anchoring](../plugin/core/resize.ts) is specific to the 1.12 Transcript scroller. A resize keeps the panel top in viewport coordinates. At the end, shortening a panel can otherwise clamp the scroll position; the column temporarily reserves just the space still in view. Scrolling back or filling the space with new content releases it. Recheck this behavior against the host list implementation before porting to a new build.
+
 ## Whose permissions apply?
 
 **Things.** [Thing](../plugin/thing/web.tsx) follows the reader's `ThingPlace` and `Locate` like the session side pane: try the home workspace first, then the session if home is not visible. Hidden and denied rows are not usable. The answer cannot nominate a different workspace. `useViewOrder` resolves the offered tab view; `HostedView` receives that view and its own local route state. A missing view does not open a Settings form inside prose. Nested embeds become links. The link or the embed menu opens the original via the session side pane, or normal navigation outside a session area. No Thing state is copied into the answer and no assistant-side credential is involved.

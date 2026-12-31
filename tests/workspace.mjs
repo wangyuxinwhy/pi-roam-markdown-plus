@@ -91,6 +91,22 @@ try {
 	assert.equal(await b.evaluate(`document.body.innerText.includes('DO NOT SHOW')`), false);
 	assert.equal(await count('[data-md-entry="text.txt"]'), 0);
 	await b.evaluate(`Object.defineProperty(navigator.clipboard,'writeText',{value:async t=>{window.copied=t}});true`);
+	assert.equal(await count('[data-md-copy-content][aria-label="Copy excerpt"]'), 1);
+	await b.click("[data-md-panel-menu]");
+	await waitFor(`!!document.querySelector('[data-md-copy-ref]')`);
+	await new Promise((r) => setTimeout(r, 240));
+	assert.deepEqual(
+		await b.evaluate(
+			`Array.from(document.querySelectorAll('[role=menuitem]'),n=>[n.innerText.trim(),!!n.querySelector('svg')])`,
+		),
+		[
+			["Open in sidebar", true],
+			["Download file", true],
+			["Copy relative path", true],
+		],
+	);
+	await b.click("[data-md-copy-ref]");
+	await waitFor(`window.copied==='src/demo.ts' && !document.querySelector('[data-md-copy-ref]')`);
 	await b.click("[data-md-copy-content]");
 	await waitFor(`window.copied==='const count = 42;\\nconsole.log(count);'`);
 	await b.click("[data-md-switch]");

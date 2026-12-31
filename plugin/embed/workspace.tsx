@@ -4,6 +4,8 @@ import { Files, FileShown, FolderListing, type FileEntry } from "@earendil-works
 import type { Location } from "@earendil-works/pi-roam/v1/harness";
 import {
 	codeLanguage,
+	CloseIcon,
+	ExpandMoreIcon,
 	CodeIcon,
 	CodeText,
 	DescriptionIcon,
@@ -198,10 +200,10 @@ function Document({
 			await check(files, entry.path, "file", ctx);
 			if (active.current) side?.open(FilePane, { machine: place.machine, path: entry.path }, { pending: true });
 		});
-	const toggle = preview ? "查看源码" : "查看预览";
+	const toggle = preview ? "Show source" : "Show preview";
 	return (
 		<Panel
-			copy={{ value: a.path, label: "复制相对路径" }}
+			copy={{ value: a.path, label: "Copy relative path" }}
 			label={label}
 			title={a.path}
 			icon={preview ? <DescriptionIcon /> : <CodeIcon />}
@@ -223,10 +225,10 @@ function Document({
 					{copy !== undefined && !preview && (
 						<CopyButton
 							value={copy}
-							aria-label="复制所示内容"
-							title="复制所示内容"
-							copiedLabel="已复制"
-							errorLabel="无法复制"
+							aria-label={a.lines ? "Copy excerpt" : "Copy contents"}
+							title={a.lines ? "Copy excerpt" : "Copy contents"}
+							copiedLabel="Copied"
+							errorLabel="Copy failed"
 							data-md-copy-content=""
 						/>
 					)}
@@ -236,11 +238,11 @@ function Document({
 				<>
 					{side && (
 						<Menu.Item icon={<DockToRightIcon />} onClick={open} data-md-side="">
-							在侧栏打开
+							Open in sidebar
 						</Menu.Item>
 					)}
 					<Menu.Item icon={<DownloadIcon />} onClick={download}>
-						下载原件
+						Download file
 					</Menu.Item>
 				</>
 			}
@@ -249,7 +251,7 @@ function Document({
 			{preview ? (
 				large ? (
 					<Button hierarchy="secondary" onClick={() => approve(true)}>
-						载入大文件
+						<VisibilityIcon /> Load preview
 					</Button>
 				) : (
 					<Native file={file} viewer={viewer} />
@@ -290,7 +292,7 @@ function Source({
 				return;
 			}
 			if (reply.value === undefined) {
-				set("无法显示为文本，可在菜单中下载原件。");
+				set("此文件无法以文本方式显示，可从菜单下载原件。");
 				return;
 			}
 			const selected = excerpt(reply.value, lines);
@@ -342,7 +344,7 @@ function Tree(props: FolderProps) {
 		<>
 			<Panel
 				onCollapse={() => choose(undefined)}
-				copy={{ value: a.path, label: "复制相对路径" }}
+				copy={{ value: a.path, label: "Copy relative path" }}
 				label={a.label ?? a.path}
 				title={a.path}
 				icon={<FolderIcon />}
@@ -352,7 +354,7 @@ function Tree(props: FolderProps) {
 					<>
 						{side && (
 							<Menu.Item icon={<DockToRightIcon />} onClick={open}>
-								在侧栏打开
+								Open in sidebar
 							</Menu.Item>
 						)}
 					</>
@@ -366,7 +368,7 @@ function Tree(props: FolderProps) {
 			{selected && (
 				<div className={css.selection}>
 					<Button hierarchy="tertiary" onClick={() => choose(undefined)}>
-						关闭文件预览
+						<CloseIcon /> Close preview
 					</Button>
 					<FileBlock key={selected} attributes={{ path: selected }} scope={scope} />
 				</div>
@@ -412,7 +414,7 @@ function Listing(props: Level) {
 					disabled={action.pending}
 					onClick={() => void action.run((ctx) => api.more({}, ctx))}
 				>
-					显示更多
+					<ExpandMoreIcon /> Show more
 				</Button>
 			)}
 			{action.error && unavailable}
