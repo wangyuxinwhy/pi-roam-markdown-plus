@@ -6,7 +6,7 @@ Markdown+ changes how Pi Roam displays an assistant answer, not the stored Markd
 
 The [source manifest](../plugin/package.json) lists nine plugins. `edic.markdown` owns the slot and three registries:
 
-- **Web / `Enhancements`**: trusted readers decorate text (Glossary), links (Smart Links) and standalone resource references (Image, Audio, Thing). This does not declare any tags.
+- **Web / `Enhancements`**: trusted readers decorate text (Glossary), links (Smart Links), native diagrams (Image) and standalone resource references (Image, Audio, Thing). This does not declare any tags.
 - **Web / `Elements` v2**: trusted renderers for explicit `File`, `Directory`, `Thing`, `LinkCard`, legacy `AudioPlayer` and paired inline `Term`. The same plugin may register both capabilities. Audio and Thing share renderers with compatibility readers for earlier messages. Audio and Image also supply compact presentations to File through Roam component tokens. `edic.links` owns a separate `LinkProviders` registry, so both inline and card rendering can select the same GitHub or Feishu provider. See [Smart links](smart-links.md).
 - **Worker:** [core](../plugin/core/worker.ts) collects static `Hints` into the agent's `markdown_plus` section. No usable hints means no section. Documentation pointers appear only when the agent has Code Mode and can call the docs reader. Hints neither register renderers nor grant tools.
 
@@ -15,6 +15,10 @@ The [source manifest](../plugin/package.json) lists nine plugins. `edic.markdown
 1. [Core](../plugin/core/web.tsx) extends the host's Markdown components and allowed tags, retaining its URL transform. It filters definitions and groups settled and open blocks. [Classification](../plugin/core/blocks.ts) is cached by block identity for one catalog snapshot.
 2. Unclaimed Markdown stays Markdown. While a block is growing, core defers inline annotations, link decoration, standalone enhancements and block elements **for that block**, not the whole answer. Open containers can temporarily wrap the remaining stream, up to six levels. Unpaired markers become literal code when writing ends.
 3. [Inline matching](../plugin/core/inline.ts) works on plain text leaves, not across formatting boundaries. Core skips links and protects mention and file-reference runs. If a renderer throws, its boundary shows the original words, container children or literal block source. An error escaping those boundaries falls back to the host's `BuiltIn` renderer.
+
+## Native diagrams
+
+The `diagram` enhancement wraps the host's existing diagram component after its block settles. [Image](../plugin/image/diagram.tsx) observes only the local rendered figure, including replacement on width changes. Code fallback gets no drawing controls. The reader changes only this figure's width constraint, never the conversation column, layout direction or source. Full-screen inspection uses Elanor ImageViewer and Roam sheet history. Export starts with the host-checked SVG, not the Mermaid string.
 
 ## Workspace references and presentation
 

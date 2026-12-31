@@ -4,7 +4,7 @@
 
 Browse a folder, inspect source lines, embed a live Roam Thing, look up a term, play an audio clip or zoom into a picture **inside an assistant answer**. Markdown+ changes the view, not the stored message. Copying or quoting the answer still gives you its Markdown.
 
-> **Source preview · 0.9.1.** This is an independent project. It requires a small local patch to the built-in Transcript plugin on **Pi Roam 1.12.0, macOS build 202612251826**. The stock build lacks the `AnswerBody` slot. Installing `plugin/` alone will not work. There is no npm release.
+> **Source preview · 0.10.0.** This is an independent project. It requires a small local patch to the built-in Transcript plugin on **Pi Roam 1.12.0, macOS build 202612251826**. The stock build lacks the `AnswerBody` slot. Installing `plugin/` alone will not work. There is no npm release.
 
 ![Image with caption, audio player and glossary entry in Pi Roam](docs/preview.png)
 
@@ -25,6 +25,10 @@ MDX lets you use JSX in a Markdown document.
 - **Audio.** A `File` pointing at audio gets a compact player. Older `AudioPlayer` blocks still work. A spaced ` · ` separates the subtitle. Playback starts on demand. Speed, loop, volume, open and download are in the **•••** menu.
 
 Leave blank lines around media. An ordinary stand-alone link opens the file instead of embedding it. Put the actual files in the conversation's working folder; the names above are examples. Inline file references, code and media in lists are left to Pi's renderer. Embed actions use English labels; starter glossary definitions are in Simplified Chinese.
+
+## Inspect a Mermaid diagram
+
+Write a normal fenced `mermaid` block. The host still draws it and fits it to the column. Click the diagram for full-screen zoom and pan. For a wide drawing, use **Actual size** to scroll horizontally in place, then **Fit to width** to switch back. **⋯** offers source copy and static SVG or PNG downloads. No custom tag, layout rewrite or remote renderer.
 
 ## Read files without leaving the answer
 

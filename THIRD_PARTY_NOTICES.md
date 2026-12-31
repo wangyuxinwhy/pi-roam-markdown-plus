@@ -39,7 +39,7 @@ SOFTWARE.
 
 ## Material Symbols
 
-The eight unchanged SVG paths in `plugin/core/symbols.tsx` are from Google Material Symbols Outlined via `@earendil-works/elanor-icons-react` 0.1.0. Copyright Google LLC. Adapted to an inline React renderer. See the [license](plugin/core/material/LICENSE), [notice](plugin/core/material/NOTICE) and [upstream revision](plugin/core/material/provenance.json).
+The ten unchanged SVG paths in `plugin/core/symbols.tsx` are from Google Material Symbols Outlined via `@earendil-works/elanor-icons-react` 0.1.0. Copyright Google LLC. Adapted to an inline React renderer. See the [license](plugin/core/material/LICENSE), [notice](plugin/core/material/NOTICE) and [upstream revision](plugin/core/material/provenance.json).
 
 ## Feishu mark
 

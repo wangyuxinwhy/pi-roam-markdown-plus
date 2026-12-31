@@ -18,6 +18,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PicturePresentation, Resource, type PlayerProps } from "../embed/contract.web.ts";
 import { enhance, type ElementProps } from "../core/contract.web.ts";
 import { SymbolIcon } from "../core/symbols.tsx";
+import { DiagramReader } from "./diagram.tsx";
 import { picture } from "./spec.ts";
 import css from "./picture.module.css";
 
@@ -284,5 +285,6 @@ function ImageBlock({ attributes: { path, label, caption, mode }, scope }: Eleme
 }
 export default defineFacet((_, self) => {
 	self.contribute(Components, [componentOf(PicturePresentation, PictureBlock)]);
+	enhance(self, { kind: "diagram", name: "Mermaid", component: DiagramReader });
 	enhance(self, { ...picture, component: ImageBlock });
 });

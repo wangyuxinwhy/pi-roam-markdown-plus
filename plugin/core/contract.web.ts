@@ -36,7 +36,14 @@ export type LinkEnhancement = {
 	/** Decorate the contents only: the native link still owns navigation. */
 	component: ComponentType<LinkProps>;
 };
-export type Enhancement = BlockEnhancement | TextEnhancement | LinkEnhancement;
+export type DiagramProps = { source: string; children: ReactNode };
+export type DiagramEnhancement = {
+	name: string;
+	kind: "diagram";
+	/** Wrap the host's checked drawing, including its source-code fallback. */
+	component: ComponentType<DiagramProps>;
+};
+export type Enhancement = BlockEnhancement | TextEnhancement | LinkEnhancement | DiagramEnhancement;
 export const Enhancements = markdownPlugin.registry<
 	readonly Enhancement[],
 	ReadonlyMap<string, TableItem<Enhancement>>

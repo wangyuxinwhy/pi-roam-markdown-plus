@@ -1,7 +1,7 @@
 {
 	"name": "edic.image",
 	"title": "Markdown+ · 图片",
-	"description": "Inline workspace pictures and native full-screen inspection for Markdown+.",
-	"version": "0.2.3",
+	"description": "Inspect workspace pictures and native Mermaid diagrams in answers.",
+	"version": "0.3.0",
 	"requires": ["edic.embed", "edic.markdown", "pi.files", "pi.transcript"]
 }

@@ -72,6 +72,9 @@ run BASELINE=1 node tests/page.mjs
 echo '== Glossary and images =='
 run node tests/glossary.mjs
 run node tests/image.mjs
+echo '== Native and enhanced Mermaid =='
+run BASELINE=1 node tests/diagram.mjs
+run node tests/diagram.mjs
 echo '== File and Directory =='
 run node tests/workspace.mjs
 echo '== Live Roam Thing views =='

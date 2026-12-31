@@ -14,6 +14,10 @@ Built-in providers render icons locally. No credential is required. [Optional me
 
 `thing://` is a local Markdown+ marker, not a browser protocol. A reference does not grant access. The reader's native Roam view can be interactive and may allow writes with the reader's permissions. A trusted plugin's view code may run when mounted. The supplied label is message text, not a verified identity; open the original to check the target. Don't include confidential names or IDs in a shared answer. Historical references show the current object, not a frozen copy.
 
+## Diagram inspection and exports
+
+Mermaid stays in the host's diagram engine and SVG checks. Markdown+ does not accept SVG input. On request, a static copy of the rendered figure is checked for unexpected elements and active attributes, stripped of link destinations and given local theme values. Full-screen viewing and PNG conversion use this copy as an image, never an HTML document or remote rendering service. PNG export limits the canvas to 16 million pixels and 8,192 pixels per side. A diagram or its copied source can contain sensitive labels; review it before sharing.
+
 ## Files, directories and media
 
 Reading an answer can automatically load referenced files or list directories when they enter the viewport. Expanding a folder reads that level; selecting a file can load its viewer. A line range controls presentation, **not access**: the page reads the whole text before selecting lines. Neither a collapsed panel nor the hidden-file filter is an authorization boundary. Review installed Pi Files viewers as trusted page code. The built-in HTML viewer uses the host's sandboxed, script-free page route; Markdown+ adds no trust switch.

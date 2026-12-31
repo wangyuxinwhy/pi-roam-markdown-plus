@@ -1,5 +1,10 @@
 # Changes
 
+## 0.10.0 — Inspect Mermaid diagrams
+
+- Enhance native Mermaid drawings in answers. Toggle actual size for a wide diagram or inspect it in the native full-screen viewer. Copy source or download a themed SVG or PNG on demand.
+- Keep the original Mermaid direction, Transcript width, source fallback and stored answer. No new element, worker prompt, dependency or host patch.
+
 ## 0.9.1 — Keep the panel header in place while resizing
 
 - Keep the bottom grip under the pointer while resizing File, Directory and Thing panels, including at the end of a conversation. Check screen positions during the drag and after release, not just the new height.

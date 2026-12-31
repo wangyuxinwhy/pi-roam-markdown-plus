@@ -65,6 +65,8 @@ function extend(
 	readers: readonly Enhancement[],
 ): Partial<MarkdownComponents> {
 	const Paragraph = host?.paragraph ?? markdownComponents.paragraph;
+	const Diagram = host?.diagram ?? markdownComponents.diagram;
+	const DecorateDiagram = readers.find((r) => r.kind === "diagram")?.component;
 	const Link = host?.link ?? markdownComponents.link;
 	const elements = { ...host?.elements };
 	for (const [name, def] of catalog) if (def.kind === "inline") elements[name] = explicit(def);
@@ -147,6 +149,16 @@ function extend(
 	return {
 		...host,
 		elements,
+		diagram: function EnhancedDiagram(props) {
+			const growing = useMarkdownBlockOpen();
+			const native = <Diagram {...props} />;
+			if (growing || !DecorateDiagram) return native;
+			return (
+				<Boundary key={props.source} fallback={native}>
+					<DecorateDiagram source={props.source}>{native}</DecorateDiagram>
+				</Boundary>
+			);
+		},
 		link: function EnhancedLink(props) {
 			const growing = useMarkdownBlockOpen();
 			const words =
