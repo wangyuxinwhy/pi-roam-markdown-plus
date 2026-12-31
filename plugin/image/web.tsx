@@ -5,8 +5,8 @@ import { Popover, ImageViewer } from "@earendil-works/elanor-react";
 import type { ImageViewerItem } from "@earendil-works/elanor-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Resource, type PlayerProps } from "../embed/contract.web.ts";
-import { element, type ElementProps } from "../core/contract.web.ts";
-import { spec, fromBlock } from "./spec.ts";
+import { enhance, type ElementProps } from "../core/contract.web.ts";
+import { picture } from "./spec.ts";
 import css from "./picture.module.css";
 
 const auto = 16 * 1024 * 1024;
@@ -269,4 +269,4 @@ function ImageBlock({ attributes: { path, label, caption, mode }, scope }: Eleme
 		/>
 	);
 }
-export default defineFacet((_, self) => element(self, { ...spec, fromBlock, component: ImageBlock }));
+export default defineFacet((_, self) => enhance(self, { ...picture, component: ImageBlock }));

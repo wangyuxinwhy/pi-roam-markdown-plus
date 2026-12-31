@@ -74,6 +74,8 @@ run node tests/glossary.mjs
 run node tests/image.mjs
 echo '== Live Roam Thing views =='
 run node tests/thing.mjs
+echo '== Smart links and explicit cards =='
+run node tests/links.mjs
 
 # Give the streaming tests time to interact before the faux answer is committed.
 worker="$roam/src/api/v1/testing/faux-model-provider/worker.ts"

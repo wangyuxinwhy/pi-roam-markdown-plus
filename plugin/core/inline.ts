@@ -1,11 +1,11 @@
 import type { InlineNode } from "@earendil-works/elanor-markdown/core";
-import type { Definition } from "./contract.web.ts";
+import type { TextEnhancement } from "./contract.web.ts";
 import { valid, type InlineMatch } from "./contract.ts";
 // Only one plain text leaf. Prefer earliest then longest; keep registry order on ties.
-export function transform(value: string, rules: readonly Definition[]): InlineNode[] {
+export function transform(value: string, rules: readonly TextEnhancement[]): InlineNode[] {
 	const hits: (InlineMatch & { name: string })[] = [];
 	for (const def of rules) {
-		if (!def.match || def.kind !== "inline") continue;
+		if (!def.match) continue;
 		let budget = 128;
 		try {
 			for (const m of def.match(value)) {

@@ -6,7 +6,7 @@ export default defineFacet((_, self) =>
 			name: "Thing",
 			doc: "edic.thing",
 			usage:
-				'Roam Things: use a standalone paragraph [Title](thing://ID) to open, ![Title](thing://ID) to embed the live view, or <Thing id="ID" height="480" /> (height and view optional). Replace ID with the actual Thing ID. Choose by context; not a snapshot.',
+				'Roam Things, standalone: [Title](thing://ID) opens the original. <Thing id="ID" /> embeds the live view (optional label, view and height="480"). Use the actual Thing ID. Not a snapshot.',
 		},
 	]),
 );

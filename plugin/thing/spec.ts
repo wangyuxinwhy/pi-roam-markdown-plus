@@ -1,4 +1,5 @@
 import { checkValue, ViewId } from "@earendil-works/pi-roam/v1";
+import type { BlockEnhancement } from "../core/contract.web.ts";
 import type { ElementSpec } from "../core/contract.ts";
 
 // An opaque Roam id, not a URL to fetch. Never pass thing:// to the browser.
@@ -18,10 +19,17 @@ export const spec: ElementSpec = {
 		(height === undefined || (/^[1-9]\d{0,3}$/.test(height) && Number(height) <= 4096)),
 };
 
-export function fromBlock(source: string) {
+function reference(source: string) {
 	const match = /^(!?)\[([^\[\]\\<>\r\n]*)\]\(thing:\/\/([^()\s]+)\)$/.exec(source);
 	if (!match) return;
 	const [, bang, text, id] = match;
 	const label = text.trim();
 	return { id, ...(label ? { label } : {}), mode: bang ? "embed" : "link" };
 }
+
+// The bang form is a compatibility reader for old answers, not new element syntax.
+export const thingReference = {
+	...spec,
+	kind: "block",
+	recognize: reference,
+} satisfies Omit<BlockEnhancement, "component">;

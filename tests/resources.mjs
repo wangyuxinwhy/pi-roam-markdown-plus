@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { MarkdownBlocks } from "@earendil-works/elanor-markdown/core";
 import { grouper } from "../plugin/core/blocks.ts";
-import { spec, fromBlock } from "../plugin/audio/spec.ts";
-const group = grouper(new Map([["soundclip", { ...spec, fromBlock }]]));
+import { audioReference, player } from "../plugin/audio/spec.ts";
+const group = grouper(new Map([["audioplayer", player]]), [audioReference]);
 function resource(text, writing = false) {
 	const { settled, open } = new MarkdownBlocks({}).update(text, { writing });
-	return group([...settled, ...open], writing).find((n) => n.kind === "element")?.attributes;
+	return group([...settled, ...open], writing).find((n) => n.kind === "enhancement")?.attributes;
 }
 assert.deepEqual(resource("![试听](./配音/门%20开了.wav)"), {
 	mode: "embed",

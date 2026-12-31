@@ -1,0 +1,177 @@
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { resolve, join } from "node:path";
+import { BACKGROUND_CONTEXT as ctx, uuidv7, sessionOf } from "@earendil-works/pi-roam/v1";
+import { SessionWorkspace, SessionControl } from "@earendil-works/pi-roam/v1/sessions";
+import { makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
+import { openPage, owner, DESKTOP, TEST_MODEL_PROVIDER, testModelProvider } from "@earendil-works/pi-roam/v1/testing";
+import { request as github } from "../plugin/links-github/resource.ts";
+import { request as feishu } from "../plugin/links-feishu/resource.ts";
+import { https } from "../plugin/links/spec.ts";
+
+const pr = "https://github.com/demo/project/pull/42";
+const doc = "https://team.feishu.cn/docx/Example123";
+for (const url of [
+	pr.replace("github.com", "github.com.invalid"),
+	pr.replace("github.com", "github.com@evil.example"),
+	pr.replace("42", "0"),
+	pr + "/files",
+	pr.replace("pull", "search"),
+	pr.replace("https", "http"),
+])
+	assert.equal(github(url), undefined);
+for (const url of [
+	doc.replace("feishu.cn", "notfeishu.cn"),
+	doc.replace("feishu.cn", "feishu.cn.example"),
+	doc + "/x",
+	doc.replace("docx", "other"),
+])
+	assert.equal(feishu(url), undefined);
+for (const url of [
+	"http://foo",
+	"https://foo:3333",
+	"https://a:b@foo",
+	"javascript:alert(1)",
+	"https://a\\b",
+	"//missing",
+	"file:///tmp",
+])
+	assert.equal(https(url), undefined);
+assert.equal(github(pr + "?t=1#L123").args[3], "repos/demo/project/pulls/42");
+assert.equal(github("https://github.com/demo/project/commit/0cba202").args[3], "repos/demo/project/commits/0cba202");
+assert.equal(feishu(doc + "?q=sensitive").args.at(-1), doc);
+assert.equal(feishu(doc).title({ ok: true, identity: "bot", data: { title: "bot" } }), undefined);
+console.log("PASS: HTTPS and resource boundaries, fixed CLI arguments, no query/fragment forwarding");
+
+// Never touch a real binding, credential or service. CLI fixtures are local, silent shell scripts.
+const oldHome = process.env.HOME;
+const home = await mkdtemp(join(tmpdir(), "md-links-"));
+process.env.HOME = home;
+const dir = join(home, ".config", "pi-roam-md-plus");
+const demo = [
+	`An [authored **description**](${pr}#review) and [文档](${doc}).`,
+	pr,
+	doc,
+	`<LinkCard url="${pr}" />`,
+	`<LinkCard url="${doc}" label="My document" />`,
+	"[Unrelated](https://example.org/path)",
+	"`" + pr + "`",
+	'<LinkCard url="https://example.org/resource" label="Fallback" />',
+	"https://github.com/other/private/issues/123",
+].join("\n\n");
+let page;
+try {
+	await mkdir(dir, { recursive: true });
+	page = await openPage({ plugins: [TEST_MODEL_PROVIDER, resolve("plugin")], as: owner, viewport: DESKTOP }, ctx);
+	const { server, browser: b, as: by } = page;
+	const root = (fn) => server.host.root(fn, ctx);
+	const pi = await root(async (c) => (await c.get(Things, {})).pi({}, c));
+	const provider = await testModelProvider(server, { workspace: pi, by, script: [demo] }, ctx);
+	const { workspace } = await root(async (c) =>
+		makeWorkspace(
+			await c.get(Things, {}),
+			SessionWorkspace,
+			{
+				workspace: pi,
+				name: "Links",
+				input: { model: { provider, model: "faux-1", thinking: "off" }, location: null },
+				by: { kind: "person", person: by.person },
+			},
+			c,
+		),
+	);
+	const path = "/at/w/" + workspace;
+	const bind = async (person) => {
+		for (const [provider, allowed, answer] of [
+			["github", "demo/project", { title: "Resolve links" }],
+			["feishu", "team.feishu.cn", { ok: true, identity: "user", data: { title: "应用架构" } }],
+		]) {
+			const cli = join(home, provider === "github" ? "gh" : "lark-cli");
+			await writeFile(cli, `#!/bin/sh\necho "$@" >> "$HOME/invocations"\necho '${JSON.stringify(answer)}'\n`, {
+				mode: 0o700,
+			});
+			await writeFile(join(dir, provider + ".json"), JSON.stringify({ cli, person, allow: [allowed] }), {
+				mode: 0o600,
+			});
+		}
+	};
+	await bind("different-person");
+	await page.open(path);
+	await root(async (c) =>
+		(await c.get(SessionControl, { session: sessionOf(workspace) })).send(
+			{ requestId: uuidv7(), text: "Smart links", author: by },
+			c,
+		),
+	);
+	async function wait(expr) {
+		for (let i = 0; i < 130; i++) {
+			if (await b.evaluate(expr)) return;
+			await new Promise((r) => setTimeout(r, 100));
+		}
+		assert.fail(
+			expr +
+				" " +
+				(await b.evaluate("document.body.innerText.slice(-650)")) +
+				" " +
+				JSON.stringify(b.errors).slice(0, 400),
+		);
+	}
+	const inline = `Array.from(document.querySelectorAll('[data-md-link]'))`;
+	const cards = `Array.from(document.querySelectorAll('[data-md-link-card]'))`;
+	const ready = () =>
+		wait(`!!document.querySelector('[data-transcript-answer-foot]') && ${inline}.length===5 && ${cards}.length===2`);
+	await ready();
+	await new Promise((r) => setTimeout(r, 450));
+	assert.deepEqual(await b.evaluate(`${inline}.map(e=>e.textContent)`), [
+		"authored description",
+		"文档",
+		pr,
+		doc,
+		"https://github.com/other/private/issues/123",
+	]);
+	assert.equal(await b.evaluate(`${inline}[0].closest('a').href`), pr + "#review");
+	assert.ok(
+		await b.evaluate(
+			`!!${inline}[0].querySelector('strong') && ${inline}.every(el=>!!el.querySelector('svg') && !!el.closest('a') && !el.querySelector('a'))`,
+		),
+	);
+	assert.equal(
+		await b.evaluate(`document.querySelector('a[href="https://example.org/resource"]').textContent`),
+		"Fallback",
+	);
+	await assert.rejects(readFile(join(home, "invocations")), { code: "ENOENT" });
+	console.log("PASS: native labels, code, navigation, icons and card fallback without account binding");
+	await bind(by.person);
+	await b.reload();
+	await ready();
+	await wait(
+		`${inline}[2].textContent==='Resolve links' && ${inline}[3].textContent==='应用架构' && ${cards}[0].textContent.includes('Resolve links')`,
+	);
+	assert.deepEqual(await b.evaluate(`${inline}.map(e=>e.textContent)`), [
+		"authored description",
+		"文档",
+		"Resolve links",
+		"应用架构",
+		"https://github.com/other/private/issues/123",
+	]);
+	assert.ok(await b.evaluate(`${cards}[1].textContent.includes('My document')`));
+	const box = await b.box("[data-md-link]");
+	await b.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: box.x + box.width / 2, y: box.y + box.height / 2 });
+	await wait(`document.querySelector('[data-md-link-preview]')?.textContent.includes('Resolve links')`);
+	await b.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
+	await b.evaluate("Object.defineProperty(navigator.clipboard,'writeText',{value:async t=>{window.copied=t}});true");
+	await b.evaluate("document.querySelector('[data-transcript-answer-foot] button').click();true");
+	await wait("typeof window.copied==='string'");
+	assert.equal(await b.evaluate("window.copied"), demo);
+	const calls = await readFile(join(home, "invocations"), "utf8");
+	assert.doesNotMatch(calls, /other|private|#review/);
+	assert.ok(calls.trim().split("\n").length <= 6);
+	assert.deepEqual(b.errors, []);
+	console.log("PASS: simulated owner-bound title lookup, labels vs bare URLs, cards, scope checks and raw copy");
+} finally {
+	await page?.close(ctx);
+	if (oldHome === undefined) delete process.env.HOME;
+	else process.env.HOME = oldHome;
+	await rm(home, { force: true, recursive: true });
+}

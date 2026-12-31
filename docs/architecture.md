@@ -2,17 +2,18 @@
 
 Markdown+ changes how Pi Roam displays an assistant answer, not the stored Markdown. The [Transcript patch](../patches/pi-roam-1.12.0.patch) adds the optional `AnswerBody` slot; the [scope patch](../patches/answer-scope.patch) supplies the session and conversation. Transcript keeps the wrapper, text context, copy, quote and actions. Without a provider, scope or answer ID, the patched host renders its own Markdown.
 
-## Six local plugins
+## Two ways to extend the reader
 
-The [source manifest](../plugin/package.json) lists six plugins. `edic.markdown` owns the slot and two independent registries:
+The [source manifest](../plugin/package.json) lists nine plugins. `edic.markdown` owns the slot and three registries:
 
-- **Web:** `Elements` maps names to trusted React renderers. `edic.glossary` supplies the live inline `Term`. `edic.audio` and `edic.image` recognize standalone Markdown as `SoundClip` and `WorkspacePicture`. Both use `edic.embed` for the shared `Resource` view and file access. `edic.thing` contributes one block renderer for both `thing://` references and explicit `<Thing ... />` tags.
+- **Web / `Enhancements`**: trusted readers decorate text (Glossary), links (Smart Links) and standalone resource references (Image, Audio, Thing). This does not declare any tags.
+- **Web / `Elements` v2**: trusted renderers for explicit `Thing`, `AudioPlayer`, `LinkCard` and paired inline `Term`. The same plugin may register both capabilities. Audio and Thing share renderers with compatibility readers for earlier messages. Image only enhances Markdown. `edic.links` owns a separate `LinkProviders` registry, so both inline and card rendering can select the same GitHub or Feishu provider. See [Smart links](smart-links.md).
 - **Worker:** [core](../plugin/core/worker.ts) collects static `Hints` into the agent's `markdown_plus` section. No usable hints means no section. Documentation pointers appear only when the agent has Code Mode and can call the docs reader. Hints neither register renderers nor grant tools.
 
 ## Rendering, streaming and fallback
 
 1. [Core](../plugin/core/web.tsx) extends the host's Markdown components and allowed tags, retaining its URL transform. It filters definitions and groups settled and open blocks. [Classification](../plugin/core/blocks.ts) is cached by block identity for one catalog snapshot.
-2. Unclaimed Markdown stays Markdown. While a block is growing, core defers inline annotations and `fromBlock` views **for that block**, not the whole answer. Open containers can temporarily wrap the remaining stream, up to six levels. Unpaired markers become literal code when writing ends.
+2. Unclaimed Markdown stays Markdown. While a block is growing, core defers inline annotations, link decoration, standalone enhancements and block elements **for that block**, not the whole answer. Open containers can temporarily wrap the remaining stream, up to six levels. Unpaired markers become literal code when writing ends.
 3. [Inline matching](../plugin/core/inline.ts) works on plain text leaves, not across formatting boundaries. Core skips links and protects mention and file-reference runs. If a renderer throws, its boundary shows the original words, container children or literal block source. An error escaping those boundaries falls back to the host's `BuiltIn` renderer.
 
 ## Whose permissions apply?

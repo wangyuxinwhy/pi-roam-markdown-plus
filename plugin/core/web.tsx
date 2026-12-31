@@ -14,7 +14,14 @@ import {
 import type { AllowedTags } from "@earendil-works/elanor-markdown/core";
 import { Component, cloneElement, isValidElement, createContext, use, useMemo, type ReactNode } from "react";
 import { grouper, type Node } from "./blocks.ts";
-import { Elements, type Definition, type Scope } from "./contract.web.ts";
+import {
+	Elements,
+	Enhancements,
+	type Enhancement,
+	type TextEnhancement,
+	type Definition,
+	type Scope,
+} from "./contract.web.ts";
 import { transform } from "./inline.ts";
 import { valid } from "./contract.ts";
 import { permitted, type Catalog } from "./schema.ts";
@@ -52,19 +59,40 @@ function explicit(def: Definition) {
 	};
 }
 
-function extend(host: MarkdownProps["components"], catalog: Catalog): Partial<MarkdownComponents> {
+function extend(
+	host: MarkdownProps["components"],
+	catalog: Catalog,
+	readers: readonly Enhancement[],
+): Partial<MarkdownComponents> {
 	const Paragraph = host?.paragraph ?? markdownComponents.paragraph;
 	const Link = host?.link ?? markdownComponents.link;
 	const elements = { ...host?.elements };
-	const rules: Definition[] = [],
-		live: Definition[] = [];
-	for (const [name, def] of catalog)
-		if (def.kind === "inline") {
-			elements[name] = explicit(def);
-			if (def.live) live.push(def);
-			else if (def.match) rules.push(def);
+	for (const [name, def] of catalog) if (def.kind === "inline") elements[name] = explicit(def);
+	const text = readers.filter((r) => r.kind === "text");
+	const annotations = new Map(text.map((r) => [r.name.toLowerCase(), r.component]));
+	const rules = text.filter((r) => !r.live && r.match),
+		live = text.filter((r) => r.live);
+	const links = readers.filter((r) => r.kind === "link");
+	function decorate(href: string, title: string | null, words: ReactNode) {
+		if (!/^https?:\/\//i.test(href)) return words;
+		for (const rule of links) {
+			try {
+				if (!rule.match(new URL(href))) continue;
+			} catch {
+				continue;
+			}
+			const Decorate = rule.component;
+			return (
+				<Boundary key={href} fallback={words}>
+					<Decorate href={href} title={title}>
+						{words}
+					</Decorate>
+				</Boundary>
+			);
 		}
-	function annotate(value: ReactNode, rules: Definition[]): ReactNode {
+		return words;
+	}
+	function annotate(value: ReactNode, rules: TextEnhancement[]): ReactNode {
 		if (Array.isArray(value)) return value.map((child) => annotate(child, rules));
 		if (isValidElement<{ children: ReactNode }>(value) && value.type === "span" && value.key === "together")
 			return cloneElement(value, {}, annotate(value.props.children, rules));
@@ -74,11 +102,11 @@ function extend(host: MarkdownProps["components"], catalog: Catalog): Partial<Ma
 		return nodes.map((node, i) => {
 			if (node.type !== "element") return node.type === "text" ? node.value : null;
 			const words = node.children.map((n) => (n.type === "text" ? n.value : null));
-			const Inline = elements[node.name];
+			const Inline = annotations.get(node.name);
 			return Inline ? (
-				<Inline key={i} name={node.name} attributes={node.attributes}>
-					{words}
-				</Inline>
+				<Boundary key={i} fallback={words}>
+					<Inline attributes={node.attributes}>{words}</Inline>
+				</Boundary>
 			) : (
 				words
 			);
@@ -119,11 +147,18 @@ function extend(host: MarkdownProps["components"], catalog: Catalog): Partial<Ma
 	return {
 		...host,
 		elements,
-		link: (props) => (
-			<InLink value={true}>
-				<Link {...props} />
-			</InLink>
-		),
+		link: function EnhancedLink(props) {
+			const growing = useMarkdownBlockOpen();
+			const words =
+				!growing && props.target.kind === "web"
+					? decorate(props.target.href, props.title, props.children)
+					: props.children;
+			return (
+				<InLink value={true}>
+					<Link {...props}>{words}</Link>
+				</InLink>
+			);
+		},
 		paragraph: wrap(Paragraph),
 		heading: wrap(host?.heading ?? markdownComponents.heading),
 		strong: wrap(host?.strong ?? markdownComponents.strong),
@@ -136,8 +171,19 @@ function draw(nodes: Node[], growing: unknown, scope: Scope): ReactNode {
 	return nodes.map((node) => {
 		const { block } = node,
 			key = block.start;
-		if (node.kind === "normal" || (node.kind === "element" && node.def.fromBlock && block === growing))
-			return <MarkdownBlock key={key} block={block} open={block === growing} />;
+		const native = <MarkdownBlock key={key} block={block} open={block === growing} />;
+		if (node.kind === "enhancement") {
+			const Render = node.def.component;
+			return block === growing ? (
+				native
+			) : (
+				<Boundary key={key} fallback={native}>
+					<Render scope={scope} attributes={node.attributes} />
+				</Boundary>
+			);
+		}
+		if (node.kind === "normal" || (node.kind === "element" && node.def.kind === "block" && block === growing))
+			return native;
 		if (node.kind !== "element") return <code key={key}>{block.source.trimEnd()}</code>;
 		const Render = node.def.component;
 		const children = node.children ? draw(node.children, growing, scope) : undefined;
@@ -165,19 +211,29 @@ function Enhanced({ markdown, session, conversation }: AnswerBodyProps) {
 	const catalog = useMemo(
 		() =>
 			new Map(
-				Array.from(registry ?? [], ([name, { value }]) => [name, value] as const).filter(([, def]) =>
-					permitted(def),
-				),
+				Array.from(registry ?? [], ([name, { value }]) => [name, value] as const).filter(([, def]) => permitted(def)),
 			),
 		[registry],
 	);
-	const group = useMemo(() => grouper(catalog), [catalog]);
+	const enhancements = useRegistry(Enhancements);
+	const readers = useMemo(() => Array.from(enhancements?.values() ?? [], ({ value }) => value), [enhancements]);
+	const group = useMemo(
+		() =>
+			grouper(
+				catalog,
+				readers.filter((r) => r.kind === "block"),
+			),
+		[catalog, readers],
+	);
 	const tags = useMemo(() => {
 		const additions: Record<string, string[]> = {};
 		for (const [tag, def] of catalog) if (def.kind === "inline") additions[tag] = Object.keys(def.schema);
 		return Object.assign({}, options.allowedTags, additions) satisfies AllowedTags;
 	}, [catalog, options.allowedTags]);
-	const components = useMemo(() => extend(options.components, catalog), [catalog, options.components]);
+	const components = useMemo(
+		() => extend(options.components, catalog, readers),
+		[catalog, readers, options.components],
+	);
 	return (
 		<MarkdownRoot {...options} components={components} allowedTags={tags}>
 			<Body scope={{ session, conversation }} text={text} writing={writing} group={group} />
@@ -195,6 +251,10 @@ function Answer(props: AnswerBodyProps) {
 export default defineFacet((host, self) => {
 	host.serve(Elements, {
 		compose: (table, { report }) => collectedByKey<Definition>(table, (def) => def.name.toLowerCase(), report),
+	});
+	host.serve(Enhancements, {
+		compose: (table, { report }) =>
+			collectedByKey<Enhancement>(table, (def) => `${def.kind}:${def.name.toLowerCase()}`, report),
 	});
 	self.contribute(Components, [componentOf(AnswerBody, Answer)]);
 });

@@ -3,8 +3,8 @@ import { HostedView, locatedThing, useHeld, useLinks, useLocate, type Target } f
 import { useViewOrder } from "@earendil-works/pi-roam/v1/web/kit";
 import { useSessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
 import { createContext, use, useState } from "react";
-import { element, type ElementProps } from "../core/contract.web.ts";
-import { fromBlock, spec } from "./spec.ts";
+import { element, enhance, type ElementProps } from "../core/contract.web.ts";
+import { thingReference, spec } from "./spec.ts";
 import css from "./thing.module.css";
 
 const Inside = createContext(false);
@@ -134,4 +134,7 @@ function ThingEmbed({ scope, attributes }: ElementProps) {
 	return <Reference session={scope.session} attributes={attributes} />;
 }
 
-export default defineFacet((_, self) => element(self, { ...spec, fromBlock, allowTag: true, component: ThingEmbed }));
+export default defineFacet((_, self) => {
+	element(self, { ...spec, component: ThingEmbed });
+	enhance(self, { ...thingReference, component: ThingEmbed });
+});

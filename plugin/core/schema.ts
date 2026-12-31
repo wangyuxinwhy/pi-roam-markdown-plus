@@ -2,6 +2,8 @@ import { githubTags } from "@earendil-works/elanor-markdown/core";
 import type { Definition } from "./contract.web.ts";
 export type Catalog = ReadonlyMap<string, Definition>;
 export function permitted(def: Definition) {
+	// A pre-v2 JS contributor must not accidentally expose its reader as a tag.
+	if ("fromBlock" in def || "recognize" in def || "match" in def || "live" in def) return false;
 	const tag = def.name.toLowerCase();
 	return (
 		/^[A-Z][a-zA-Z0-9]{1,39}$/.test(def.name) &&

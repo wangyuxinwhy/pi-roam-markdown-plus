@@ -1,5 +1,11 @@
 # Changes
 
+## 0.8.0 — Reading enhancements and explicit elements
+
+- Web API change: independent `Enhancements` and `Elements` v2 registries. [Migrate plugin code](docs/extending.md); the two host patches are unchanged.
+- Prefer `<Thing id="…" />` and `<AudioPlayer path="…" />` for new embeds. Existing links, images and legacy audio/Thing references still work. No history rewriting.
+- New Smart Links plugin and GitHub/Feishu providers: icons and hover details for ordinary links, `<LinkCard url="…" />` for explicit cards. Optional owner-bound metadata is disabled by default.
+
 ## 0.7.1 — Thing placeholders
 
 - Unavailable embeds collapse to a small panel and links to a compact badge. Both keep only labels supplied in the answer, never a previously visible Thing name. Loading and missing views use the same styling.

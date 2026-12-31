@@ -1,0 +1,64 @@
+.icon {
+	display: inline-flex;
+	width: 1em;
+	height: 1em;
+	vertical-align: -0.12em;
+	margin-inline-end: 0.28em;
+	color: var(--semantic-color-text-primary);
+}
+.icon svg {
+	width: 100%;
+	height: 100%;
+}
+.inline {
+	overflow-wrap: anywhere;
+}
+a.card {
+	margin-block: 1em;
+	display: flex;
+	align-items: center;
+	gap: 0.8em;
+	border-radius: 12px;
+	border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+	padding: 0.85em 1em;
+	text-decoration: none;
+	color: var(--semantic-color-text-primary);
+}
+a.card:hover,
+a.card:focus-visible {
+	background: color-mix(in srgb, currentColor 4%, transparent);
+	text-decoration: none;
+}
+.card .icon {
+	font-size: 1.55em;
+	margin: 0;
+	flex: none;
+}
+.content {
+	display: grid;
+	flex: 1;
+	min-width: 0;
+	gap: 0.18em;
+	overflow-wrap: anywhere;
+}
+.content bdi {
+	font-weight: 550;
+}
+.content small {
+	color: var(--semantic-color-text-secondary);
+	font-size: 0.86em;
+}
+
+.preview {
+	display: grid;
+	gap: 0.2em;
+	max-width: min(26em, 80vw);
+	overflow-wrap: anywhere;
+}
+.preview bdi {
+	font-weight: 550;
+}
+.preview bdi + span {
+	font-size: 0.9em;
+	opacity: 0.8;
+}

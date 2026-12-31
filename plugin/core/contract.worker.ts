@@ -14,7 +14,6 @@ export function usage(spec: ElementSpec): string | undefined {
 	if (!guide || !/^[A-Z][A-Za-z0-9]{1,39}$/.test(name)) return;
 	const { when, example } = guide;
 	if (!when.trim() || when.length > 128 || /[<>\x00-\x1f]/.test(when)) return;
-	if (example === "automatic") return kind === "inline" ? "Automatic: " + when : undefined;
 	if (!valid(spec, example)) return;
 	let args = "";
 	for (const [k, v] of Object.entries(example)) {

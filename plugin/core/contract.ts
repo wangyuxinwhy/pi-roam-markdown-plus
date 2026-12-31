@@ -4,15 +4,16 @@ export type Attributes = Readonly<Record<string, string>>;
 export type Schema = Readonly<Record<string, { optional?: boolean; max?: number; values?: readonly string[] }>>;
 export type InlineMatch = { start: number; end: number; attributes: Attributes };
 
-export type ElementSpec = {
+export type Rule = {
 	name: string;
-	kind: "inline" | "block" | "container";
 	schema: Schema;
 	validate?: (attrs: Attributes) => boolean;
-	match?: (text: string) => Iterable<InlineMatch>;
-	guide?: { when: string; example: Attributes | "automatic" };
 };
-export function valid(def: ElementSpec, attrs: Attributes) {
+export type ElementSpec = Rule & {
+	kind: "inline" | "block" | "container";
+	guide?: { when: string; example: Attributes };
+};
+export function valid(def: Rule, attrs: Attributes) {
 	if (Object.keys(attrs).some((key) => !Object.hasOwn(def.schema, key))) return false;
 	for (const [key, field] of Object.entries(def.schema)) {
 		if (!Object.hasOwn(attrs, key)) {

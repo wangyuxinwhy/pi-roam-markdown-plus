@@ -2,6 +2,6 @@
 	"name": "edic.image",
 	"title": "Markdown+ · 图片",
 	"description": "Inline workspace pictures and native full-screen inspection for Markdown+.",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"requires": ["edic.embed", "edic.markdown", "pi.files", "pi.transcript"]
 }

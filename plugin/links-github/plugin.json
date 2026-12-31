@@ -1,0 +1,10 @@
+{
+	"name": "edic.links.github",
+	"title": "Markdown+ · GitHub",
+	"version": "0.1.0",
+	"description": "Smart link support: GitHub.",
+	"requires": [
+		"edic.links",
+		"pi.things"
+	]
+}

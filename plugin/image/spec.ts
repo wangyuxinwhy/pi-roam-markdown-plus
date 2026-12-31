@@ -1,6 +1,6 @@
-import type { ElementSpec } from "../core/contract.ts";
+import type { BlockEnhancement } from "../core/contract.web.ts";
 import { relative, resource } from "../embed/path.ts";
-export const spec: ElementSpec = {
+export const picture = {
 	name: "WorkspacePicture",
 	kind: "block",
 	schema: {
@@ -10,7 +10,5 @@ export const spec: ElementSpec = {
 		mode: { values: ["link", "embed"] },
 	},
 	validate: ({ path }) => relative(path) && /\.(?:png|jpg|jpeg|gif|webp|avif|bmp|ico)$/i.test(path),
-};
-export function fromBlock(source: string) {
-	return resource(source, true);
-}
+	recognize: (source: string) => resource(source, true),
+} satisfies Omit<BlockEnhancement, "component">;

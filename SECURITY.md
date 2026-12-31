@@ -6,6 +6,10 @@
 - Treat Markdown, glossary entries, files and model output as untrusted input. Renderers are installed code. The core checks registered names, schemas and optional validators; it does not evaluate JSX, JavaScript or arbitrary HTML supplied by a model. An installed extension is responsible for validating its own inputs and output.
 - The worker contributes short static usage hints from plugins, not a dump of the glossary or file contents. An agent with glossary tools may explicitly search entries. User data returned by a tool is not a trusted instruction.
 
+## Smart links
+
+Built-in providers render icons locally. No credential is required. [Optional metadata](docs/smart-links.md) is deliberately off by default. A trusted administrator can bind a single Pi owner to an absolute CLI executable and allowed repositories or tenant hosts. Protect the configuration directory, executable and CLI environment as server code. Never derive those settings from a message. With a binding, reading untrusted answers or history can trigger service requests for visible recognized links, including resources not chosen by the reader. Only the title is returned; CLI audit logs and service logs may still record identifiers. A fetched title is untrusted text, not an identity guarantee. Inspect the real destination before opening. This is not a continuous watch on external access; already rendered titles may persist until a page reload.
+
 ## Thing references
 
 `thing://` is a local Markdown+ marker, not a browser protocol. A reference does not grant access. The reader's native Roam view can be interactive and may allow writes with the reader's permissions. A trusted plugin's view code may run when mounted. The supplied label is message text, not a verified identity; open the original to check the target. Don't include confidential names or IDs in a shared answer. Historical references show the current object, not a frozen copy.

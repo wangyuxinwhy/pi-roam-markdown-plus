@@ -1,17 +1,12 @@
 import assert from "node:assert/strict";
 import { MarkdownBlocks } from "@earendil-works/elanor-markdown/core";
 import { grouper } from "../plugin/core/blocks.ts";
-import { spec, fromBlock } from "../plugin/image/spec.ts";
-import * as audio from "../plugin/audio/spec.ts";
-const group = grouper(
-	new Map([
-		["workspacepicture", { ...spec, fromBlock }],
-		["soundclip", { ...audio.spec, fromBlock: audio.fromBlock }],
-	]),
-);
+import { picture } from "../plugin/image/spec.ts";
+import { audioReference } from "../plugin/audio/spec.ts";
+const group = grouper(new Map(), [picture, audioReference]);
 function read(text) {
 	const { settled, open } = new MarkdownBlocks({}).update(text);
-	return group([...settled, ...open]).find((n) => n.kind === "element");
+	return group([...settled, ...open]).find((n) => n.kind === "enhancement");
 }
 assert.deepEqual(read('![初稿](out/未%20命名.PNG "首页")').attributes, {
 	path: "out/未 命名.PNG",
@@ -21,7 +16,7 @@ assert.deepEqual(read('![初稿](out/未%20命名.PNG "首页")').attributes, {
 });
 assert.equal(read("[原件](out/a.JPEG)").attributes.mode, "link");
 assert.equal(read("![](out/a.webp)").attributes.label, "a.webp");
-assert.equal(read("![声音](out/a.wav)").def.name, "SoundClip");
+assert.equal(read("![声音](out/a.wav)").def.name, "AudioFile");
 for (const ext of ["png", "jpeg", "JPG", "GIF", "WebP", "AVIF", "bmp", "ico"])
 	assert.equal(read("![](out/d." + ext + ")").def.name, "WorkspacePicture");
 for (const path of [

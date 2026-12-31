@@ -20,10 +20,8 @@ import {
 	MAKER_NOTE,
 	makeAsAgents,
 } from "@earendil-works/pi-roam/v1/worker/harness";
-import { describeElements } from "../core/contract.worker.ts";
 import { Book, Entry, fields, word } from "./contract.ts";
 import { key, check, initial, names } from "./book.ts";
-import { termSpec } from "./spec.ts";
 // Use the visible row and its id together, so a change of scope cannot redirect a write.
 async function effective(workspace: WorkspaceId, ctx: Ctx<PiRoamPrincipal>) {
 	const list = await ctx.get(ThingsList, { workspace, kind: Book.name, from: "" });
@@ -34,7 +32,6 @@ async function effective(workspace: WorkspaceId, ctx: Ctx<PiRoamPrincipal>) {
 	return { ref: await ctx.get(Book.contract, { workspace, thing: row.thing }), inherited: row.from !== null };
 }
 export default defineFacet((_, self) => {
-	describeElements(self, [termSpec], "edic.glossary");
 	thingTools(self, Book, {
 		description:
 			"Glossary: look up terms and reader feedback, add a term or aliases on request. Visible in the effective book, which may be shared. Never store secrets.",

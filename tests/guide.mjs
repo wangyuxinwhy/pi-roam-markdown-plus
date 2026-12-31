@@ -7,8 +7,6 @@ import { TEST_MODEL_PROVIDER, testHarness, testServer, builtInPlugin } from "@ea
 import { fauxAssistantMessage, fauxToolCall } from "@earendil-works/pi-roam/v1/worker";
 import { usage } from "../plugin/core/contract.worker.ts";
 
-import { termSpec } from "../plugin/glossary/spec.ts";
-assert.match(usage(termSpec), /^Automatic:/);
 const probe = { name: "Probe", kind: "block", schema: { level: { values: ["ok"] } } };
 for (const example of [{ level: "bad" }, { level: "{js}" }, { level: "ok", onclick: "x" }]) {
 	assert.equal(usage({ ...probe, guide: { when: "Test", example } }), undefined);
@@ -33,13 +31,14 @@ try {
 	);
 	const first = await read();
 	assert.doesNotMatch(first, /<Compare|<Panel|edic\.markdown\.examples|container tag/);
-	assert.ok(first.includes("![Listen](outputs/file.wav)"));
+	assert.ok(first.includes('<AudioPlayer path="outputs/file.wav" />'));
 	assert.ok(first.includes("edic.audio"));
 	assert.ok(first.includes('![Title](outputs/image.png "Optional caption")'));
 	assert.ok(first.includes("edic.image"));
-	assert.ok(first.includes('![Title](thing://ID)') && first.includes('<Thing id="ID"'));
+	assert.ok(first.includes("[Title](thing://ID)") && first.includes('<Thing id="ID"'));
 	assert.ok(first.includes("edic.thing") && !first.includes("No custom tags"));
-	assert.ok(first.includes("Automatic:") && !first.includes("<Term"));
+	assert.ok(first.includes("<LinkCard url=") && first.includes("edic.links"));
+	assert.doesNotMatch(first, /Automatic:|<Term|!\[[^\]]*\]\((thing:|[^)]*\.wav)/);
 	assert.match(first, /pi__docs__tools__read/);
 	assert.equal(await read(), first);
 	console.log("PASS: new conversation, stable instructions, docs available");
@@ -56,8 +55,7 @@ try {
 		(input, options) => {
 			child = {
 				session: options.sessionId,
-				guide: input.messages.find((m) => m.role === "system" && m.sections?.markdown_plus)?.sections
-					.markdown_plus,
+				guide: input.messages.find((m) => m.role === "system" && m.sections?.markdown_plus)?.sections.markdown_plus,
 			};
 			return fauxAssistantMessage("checked");
 		},
@@ -69,7 +67,7 @@ try {
 	assert.equal((await h.ask("Ask a subagent", ctx)).status, "done");
 	assert.ok(child?.session && main && child.session !== main);
 	assert.match(h.results()[0].text, /checked/);
-	assert.ok(child.guide.includes("![Listen](outputs/file.wav)"));
+	assert.ok(child.guide.includes('<AudioPlayer path="outputs/file.wav" />'));
 	assert.doesNotMatch(child.guide, /<Compare|<Panel|edic\.markdown\.examples/);
 	assert.doesNotMatch(child.guide, /pi__docs__tools__read/);
 	console.log("PASS: zero-tool subagent gets MD+ without a forbidden tool recommendation");

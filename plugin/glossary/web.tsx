@@ -9,7 +9,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { SessionParts, sidePart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { element } from "../core/contract.web.ts";
+import { element, enhance } from "../core/contract.web.ts";
 import { termSpec } from "./spec.ts";
 import { Follow, Live, pane, Term, useChannel, useHere } from "./live.tsx";
 import { Book, View, type Entry } from "./contract.ts";
@@ -350,5 +350,7 @@ export default defineFacet((_, self) => {
 	self.contribute(SessionParts, [
 		sidePart({ token: pane, title, icon: MenuBookIcon, component: Pane, commands: Follow }),
 	]);
-	element(self, { ...termSpec, live: Live, component: Term });
+	enhance(self, { ...termSpec, kind: "text", live: Live, component: Term });
+	// Keep explicit references in earlier answers independent of automatic matching.
+	element(self, { ...termSpec, component: Term });
 });

@@ -9,10 +9,10 @@ import { compile } from "../plugin/glossary/match.ts";
 const rules = {
 	Probe: { name: "Probe", kind: "block", schema: { level: { values: ["ok"] } } },
 	GroupBox: { name: "GroupBox", kind: "container", schema: { title: { optional: true, max: 96 } } },
-	Term: { ...termSpec, match: compile(initial).match },
+	Term: { ...termSpec, kind: "text", match: compile(initial).match },
 };
 import { permitted } from "../plugin/core/schema.ts";
-const catalog = new Map(Object.values(rules).map((d) => [d.name.toLowerCase(), d]));
+const catalog = new Map([rules.Probe, rules.GroupBox, termSpec].map((d) => [d.name.toLowerCase(), d]));
 const group = grouper(catalog),
 	terms = (value) => transform(value, [rules.Term]);
 
@@ -65,6 +65,10 @@ assert.equal(dynamic(flag)[0].def, extra);
 for (const color of ["purple", "{x}", "&#123;y&#125;"])
 	assert.equal(dynamic(make('<Flag color="' + color + '" />'))[0].kind, "literal");
 assert.equal(permitted({ ...extra, name: "Script" }), false);
+assert.equal(permitted({ ...extra, fromBlock: () => ({}) }), false);
+assert.equal(permitted({ ...extra, recognize: () => ({}) }), false);
+assert.equal(permitted(rules.Term), false);
+assert.equal(permitted(termSpec), true);
 assert.equal(permitted({ ...extra, schema: { onload: {} } }), false);
 assert.equal(terms("mdx")[0].name, "term");
 assert.equal(

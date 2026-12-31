@@ -52,7 +52,7 @@ function wav(seconds) {
 }
 wav(12);
 const demo =
-	"这是刚才生成的试听文件。\n\n![门开了 · 角色配音](outputs/demo.wav)\n\n[打开原件](outputs/demo.wav)\n\n行内示例：`![测试](outputs/demo.wav)`。";
+	'这是刚才生成的试听文件。\n\n<AudioPlayer path="outputs/demo.wav" label="门开了 · 角色配音" />\n\n[打开原件](outputs/demo.wav)\n\n行内示例：`![测试](outputs/demo.wav)`。';
 const plugins = [TEST_MODEL_PROVIDER, resolve("plugin")];
 const page = await openPage({ plugins, as: owner, viewport: DESKTOP }, ctx);
 try {

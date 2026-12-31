@@ -1,27 +1,29 @@
 import { githubTags, parseBlock, type MarkdownBlock } from "@earendil-works/elanor-markdown/core";
-import type { Definition } from "./contract.web.ts";
+import type { BlockEnhancement, Definition } from "./contract.web.ts";
 import { valid, type Attributes } from "./contract.ts";
 import type { Catalog } from "./schema.ts";
 type Bound = { def: Definition; attributes: Attributes };
+type Enhanced = { kind: "enhancement"; def: BlockEnhancement; attributes: Attributes };
 type Mark =
+	| Enhanced
 	| { kind: "normal" | "literal" }
 	| { kind: "close"; def: Definition }
 	| ({ kind: "open" | "block" } & Bound);
 export type Node = { block: MarkdownBlock } & (
+	| Enhanced
 	| { kind: "normal" | "literal" }
 	| ({ kind: "element"; children?: Node[] } & Bound)
 );
 const normal = { kind: "normal" } as const,
 	literal = { kind: "literal" } as const;
 const maxDepth = 6;
-function classify(block: MarkdownBlock, catalog: Catalog): Mark {
+function classify(block: MarkdownBlock, catalog: Catalog, readers: readonly BlockEnhancement[]): Mark {
 	const s = block.source.trimEnd();
 	if (s.length <= 1024 && !s.includes("\n") && (s.startsWith("![") || s.startsWith("["))) {
-		for (const def of catalog.values()) {
-			if (def.kind !== "block" || !def.fromBlock) continue;
+		for (const def of readers) {
 			try {
-				const attributes = def.fromBlock(s);
-				if (attributes && valid(def, attributes)) return { kind: "block", def, attributes };
+				const attributes = def.recognize(s);
+				if (attributes && valid(def, attributes)) return { kind: "enhancement", def, attributes };
 			} catch {
 				continue;
 			}
@@ -34,8 +36,6 @@ function classify(block: MarkdownBlock, catalog: Catalog): Mark {
 	if (tag in githubTags) return normal;
 	const def = catalog.get(tag);
 	if (def?.kind === "inline") return normal;
-	// Markdown-only consumers do not also expose a new tag.
-	if (def?.fromBlock && !def.allowTag) return literal;
 	// Unknown standalone components should not disappear if their plugin is missing.
 	if (!def || def.name !== name) return /^<\/?[A-Z][A-Za-z0-9]*(?:[ \t][^<>]*)?\/?[>]$/.test(s) ? literal : normal;
 	if (s.length > 1024) return literal;
@@ -74,13 +74,13 @@ function classify(block: MarkdownBlock, catalog: Catalog): Mark {
 }
 // Scope the identity cache to a registry snapshot. Reloading a plugin must not
 // leave the old functions attached to settled blocks.
-export function grouper(catalog: Catalog) {
+export function grouper(catalog: Catalog, readers: readonly BlockEnhancement[] = []) {
 	const cache = new WeakMap<MarkdownBlock, Mark>();
 	return function group(blocks: readonly MarkdownBlock[], writing = false): Node[] {
 		const marks = blocks.map((b) => {
 			let m = cache.get(b);
 			if (!m) {
-				m = classify(b, catalog);
+				m = classify(b, catalog, readers);
 				cache.set(b, m);
 			}
 			return m;
@@ -115,8 +115,8 @@ export function grouper(catalog: Catalog) {
 						children: walk(i + 1, close),
 					});
 					i = close;
-				} else if (m.kind === "block")
-					nodes.push({ kind: "element", block, def: m.def, attributes: m.attributes });
+				} else if (m.kind === "enhancement") nodes.push({ ...m, block });
+				else if (m.kind === "block") nodes.push({ kind: "element", block, def: m.def, attributes: m.attributes });
 				else nodes.push({ kind: m.kind === "normal" ? "normal" : "literal", block });
 			}
 			return nodes;
