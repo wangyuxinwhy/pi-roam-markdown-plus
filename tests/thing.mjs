@@ -85,6 +85,15 @@ try {
 		["420px", "284px"],
 	);
 	assert.equal(await b.evaluate('document.querySelectorAll("[data-md-thing-open]").length'), 4);
+	const identity = await b.evaluate(`(()=>{
+		const link=document.querySelector('[data-md-thing-link]');
+		return [link.querySelector(':scope > svg[aria-hidden="true"]')!==null,link.querySelector('span').textContent,
+			link.querySelector('[data-md-thing-kind]').textContent,link.title];
+	})()`);
+	assert.deepEqual(identity.slice(0, 2), [true, "Open original"]);
+	assert.match(identity[2], /^(文档|Document|Dokument)$/);
+	assert.equal(identity[3], "Fixture");
+	console.log("PASS: native Kind icon, localized type, authored label and original Thing name");
 	await server.host.root(
 		async (c) =>
 			(await c.get(DocumentKind.contract, { workspace: pi, thing })).writeText({ markdown: "Updated text" }, c),
@@ -146,6 +155,7 @@ try {
 		);
 	const checkPlaceholders = async () => {
 		await denied();
+		assert.equal(await b.evaluate(`document.querySelectorAll('[data-md-thing-kind]').length`), 0);
 		const states = await b.evaluate(`Array.from(document.querySelectorAll('[data-md-thing-unavailable]'), el => ({
 			text: el.textContent, width: el.offsetWidth, height: el.offsetHeight,
 			icon: !!el.querySelector('svg[aria-hidden="true"]')

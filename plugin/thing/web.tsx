@@ -5,6 +5,8 @@ import {
 	HostedView,
 	locatedThing,
 	useHeld,
+	useKindIcon,
+	useNames,
 	useLinks,
 	useLocate,
 	type Target,
@@ -35,7 +37,7 @@ function usePlace(session: SessionId, thing: ThingId) {
 	if (place.kind === "loading" || located.kind === "loading") return "loading";
 	const visible = locatedThing(located);
 	const workspace = local ? session : home;
-	if (workspace && visible?.letIn && !visible.hidden) return { workspace, name: visible.name };
+	if (workspace && visible?.letIn && !visible.hidden) return { workspace, name: visible.name, kind: visible.kind };
 }
 
 const messages = { loading: "加载中…", unavailable: "引用的内容不可用", missingView: "视图不可用" };
@@ -92,25 +94,51 @@ function Reference({ session, attributes }: { session: SessionId; attributes: El
 	const at = usePlace(session, thing);
 	const side = useSessionSide();
 	const links = useLinks();
+	const kindIcon = useKindIcon();
+	const names = useNames();
 	const link = use(Inside) || attributes.mode === "link";
 	if (!at || at === "loading")
 		return <Placeholder state={at ?? "unavailable"} variant={link ? "badge" : "panel"} label={attributes.label} />;
 	const target: Subject = { kind: "thing", workspace: at.workspace, thing };
 	const open = () => (side ? side.open(thing) : links.open(target));
+	if (link) {
+		const Icon = kindIcon(at.kind);
+		const kind = names.kind(at.kind);
+		const title = names.thing(at.kind, at.name);
+		const label = attributes.label || title;
+		return (
+			<div className={css.link} data-md-thing={thing}>
+				<button
+					type="button"
+					className={css.open}
+					title={title}
+					onClick={open}
+					data-md-thing-open=""
+					data-md-thing-link=""
+				>
+					<Icon aria-hidden="true" />
+					<span dir="auto">{label}</span>
+					{label !== kind && (
+						<small data-md-thing-kind="" dir="auto">
+							{kind}
+						</small>
+					)}
+				</button>
+			</div>
+		);
+	}
 	return (
-		<div className={link ? css.link : css.card} data-md-thing={thing}>
+		<div className={css.card} data-md-thing={thing}>
 			<button type="button" className={css.open} title={at.name} onClick={open} data-md-thing-open="">
 				<span dir="auto">{attributes.label || at.name}</span>
 				{side ? <DockToRightIcon /> : <OpenInFullIcon />}
 			</button>
-			{!link && (
-				<Live
-					key={`${at.workspace}:${thing}:${view ?? ""}`}
-					target={target}
-					view={view}
-					height={Number(attributes.height ?? 420)}
-				/>
-			)}
+			<Live
+				key={`${at.workspace}:${thing}:${view ?? ""}`}
+				target={target}
+				view={view}
+				height={Number(attributes.height ?? 420)}
+			/>
 		</div>
 	);
 }

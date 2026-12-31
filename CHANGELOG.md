@@ -1,5 +1,10 @@
 # Changes
 
+## 0.8.2 — Audio spacing and Thing references
+
+- Give the audio player even padding and reserve room for the seek thumb at both ends.
+- Show the registered kind icon and localized kind name on visible Thing links instead of a pane action glyph. Keep the authored label, click target, embedded header and inaccessible placeholders intact.
+
 ## 0.8.1 — Roam-native controls and official marks
 
 - Use Elanor controls and Roam popup wrappers for image, audio and glossary actions. Use host theme tokens across media, Thing states and links. Distinguish opening a pane from following an external link. Preserve full wrapping resource titles and a single real anchor on narrow screens.

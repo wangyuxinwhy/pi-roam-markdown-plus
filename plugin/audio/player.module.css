@@ -1,7 +1,7 @@
 .player {
 	box-sizing: border-box;
 	width: min(var(--semantic-dimension-size-max-width-content-small), 100%);
-	padding: var(--semantic-dimension-space-padding-medium) var(--semantic-dimension-space-padding-large);
+	padding: var(--semantic-dimension-space-padding-large);
 	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
 	border-radius: var(--semantic-dimension-radius-small);
 	background: var(--semantic-color-background-canvas);
@@ -36,6 +36,10 @@
 	font: var(--semantic-typography-ui-secondary);
 }
 .transport {
+	/* At each endpoint half the thumb extends past the track. Keep the row's
+	   normal gap beyond it, not between the adjacent control and its centre. */
+	--thumb-size: var(--semantic-dimension-space-gap-medium);
+	gap: calc(var(--semantic-dimension-space-gap-small) + var(--thumb-size) / 2);
 	margin-top: var(--semantic-dimension-space-gap-small);
 }
 .player .play {
@@ -72,7 +76,7 @@
 	position: absolute;
 	top: 50%;
 	right: 0;
-	width: var(--semantic-dimension-space-gap-medium);
+	width: var(--thumb-size);
 	aspect-ratio: 1;
 	transform: translate(50%, -50%);
 	border-radius: var(--semantic-dimension-radius-full);

@@ -84,10 +84,7 @@ try {
 	const session = sessionOf(workspace);
 	await page.open("/at/w/" + workspace);
 	await root(async (c) =>
-		(await c.get(SessionControl, { session })).send(
-			{ requestId: uuidv7(), text: "试听一下角色配音。", author: by },
-			c,
-		),
+		(await c.get(SessionControl, { session })).send({ requestId: uuidv7(), text: "试听一下角色配音。", author: by }, c),
 	);
 	const foot = "[data-transcript-answer-foot]";
 	async function waitFor(expr) {
@@ -95,10 +92,7 @@ try {
 			if (await b.evaluate(expr)) return;
 			await new Promise((done) => setTimeout(done, 100));
 		}
-		console.log(
-			await b.evaluate("document.querySelector('[data-transcript-markdown]')?.innerText"),
-			b.errors.length,
-		);
+		console.log(await b.evaluate("document.querySelector('[data-transcript-markdown]')?.innerText"), b.errors.length);
 		throw new Error("Timeout: " + expr + " " + JSON.stringify(b.errors).slice(0, 200));
 	}
 	const count = (sel) => b.evaluate(`document.querySelectorAll(${JSON.stringify(sel)}).length`);
@@ -113,6 +107,21 @@ try {
 	assert.equal(await count(audio), 1);
 	if (!process.env.SLOW) assert.equal(await count("[data-md-file]"), 1);
 	assert.equal(await b.evaluate(a + '.hasAttribute("src")'), false);
+	// The visual thumb extends past the start/end of the track by half its width.
+	const spacing = await b.evaluate(`(()=>{
+		const player = getComputedStyle(document.querySelector('[data-md-audio]'));
+		const seek = document.querySelector('[data-md-seek]');
+		const track = seek.previousElementSibling;
+		const thumb = parseFloat(getComputedStyle(track.firstElementChild, '::after').width);
+		const time = seek.parentElement.nextElementSibling.getBoundingClientRect();
+		const play = document.querySelector('[data-md-play]').getBoundingClientRect();
+		const bar = track.getBoundingClientRect();
+		return {pad:[player.paddingTop,player.paddingBottom,player.paddingLeft,player.paddingRight],
+			start:bar.left-play.right-thumb/2,end:time.left-bar.right-thumb/2};
+	})()`);
+	assert.equal(new Set(spacing.pad).size, 1);
+	assert.ok(spacing.start > 0 && spacing.end > 0 && Math.abs(spacing.start - spacing.end) < 1, JSON.stringify(spacing));
+	console.log("PASS: even audio padding, visible seek thumb clearance at both ends");
 	const menu = async () => {
 		await b.click("[data-md-more]");
 		await waitFor("!!document.querySelector('[data-md-options] [data-md-loop]')");
@@ -173,9 +182,7 @@ try {
 	await b.click("[data-md-download]");
 	for (let i = 0; i < 50 && !existsSync(resolve(folder, "saved/demo.wav")); i++)
 		await new Promise((r) => setTimeout(r, 100));
-	assert.ok(
-		readFileSync(resolve(folder, "saved/demo.wav")).equals(readFileSync(resolve(folder, "outputs/demo.wav"))),
-	);
+	assert.ok(readFileSync(resolve(folder, "saved/demo.wav")).equals(readFileSync(resolve(folder, "outputs/demo.wav"))));
 	console.log("PASS: HTTP 206 and byte-identical download");
 	await b.evaluate(
 		"Object.defineProperty(navigator.clipboard,'writeText',{value:async text=>{window.copied=text}});true",
@@ -246,9 +253,7 @@ try {
 		),
 	);
 	await page.open("/_pi-roam/signed-in");
-	await b.evaluate(
-		`localStorage.setItem(${JSON.stringify(SIGN_IN_STORAGE)},${JSON.stringify(issued.token)});true`,
-	);
+	await b.evaluate(`localStorage.setItem(${JSON.stringify(SIGN_IN_STORAGE)},${JSON.stringify(issued.token)});true`);
 	await page.open("/at/w/" + workspace);
 	await ready();
 	await waitFor("document.querySelector('[data-transcript-markdown]').innerText.includes('文件不可用')");

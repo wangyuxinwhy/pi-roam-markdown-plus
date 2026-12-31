@@ -48,7 +48,20 @@
 	overflow-wrap: anywhere;
 }
 .link .open {
+	gap: var(--semantic-dimension-space-gap-small);
 	color: var(--semantic-color-text-link);
+}
+.link .open > svg {
+	width: var(--semantic-dimension-size-icon);
+	height: var(--semantic-dimension-size-icon);
+	color: var(--semantic-color-icon-primary);
+}
+.link .open > small {
+	flex: none;
+	max-inline-size: 40%;
+	overflow-wrap: anywhere;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
 }
 .open:hover > span,
 .link .open > span {
