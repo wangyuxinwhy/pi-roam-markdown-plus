@@ -51,8 +51,13 @@ function wav(seconds) {
 	writeFileSync(resolve(folder, "outputs/demo.wav"), buf);
 }
 wav(12);
-const demo =
-	'这是刚才生成的试听文件。\n\n<AudioPlayer path="outputs/demo.wav" label="门开了 · 角色配音" />\n\n[打开原件](outputs/demo.wav)\n\n行内示例：`![测试](outputs/demo.wav)`。';
+const clip =
+	process.env.LEGACY_AUDIO === "tag"
+		? '<AudioPlayer path="outputs/demo.wav" label="门开了 · 角色配音" />'
+		: process.env.LEGACY_AUDIO === "image"
+			? "![门开了 · 角色配音](outputs/demo.wav)"
+			: '<File path="outputs/demo.wav" label="门开了 · 角色配音" />';
+const demo = `这是刚才生成的试听文件。\n\n${clip}\n\n[打开原件](outputs/demo.wav)\n\n行内示例：\`![测试](outputs/demo.wav)\`。`;
 const plugins = [TEST_MODEL_PROVIDER, resolve("plugin")];
 const page = await openPage({ plugins, as: owner, viewport: DESKTOP }, ctx);
 try {

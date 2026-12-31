@@ -2,9 +2,9 @@
 
 [English](README.md) · [安装与回退](docs/installation.md) · [架构](docs/architecture.md) · [回归测试](docs/testing.md)
 
-在 Pi Roam 的智能体回答中嵌入实时 Roam Thing、查词、听音频、查看大图。Markdown+ 只增强显示，**不改写消息**，复制与引用时保留原始 Markdown。
+在 Pi Roam 的智能体回答中浏览目录、阅读源码片段、嵌入实时 Roam Thing、查词、听音频、查看大图。Markdown+ 只增强显示，**不改写消息**，复制与引用时保留原始 Markdown。
 
-> **0.8.2 源码预览版。** 非官方项目。仅适配 Pi Roam 1.12.0 的 macOS 构建 202612251826。原版 Transcript 没有 `AnswerBody` 接口，必须先使用配套的本地补丁；仅加载 `plugin/` 不能运行。未发布 npm 包。
+> **0.9.0 源码预览版。** 非官方项目。仅适配 Pi Roam 1.12.0 的 macOS 构建 202612251826。原版 Transcript 没有 `AnswerBody` 接口，必须先使用配套的本地补丁；仅加载 `plugin/` 不能运行。未发布 npm 包。
 
 ![图文、音频和词典在 Pi Roam 中的显示效果](docs/preview.png)
 
@@ -15,16 +15,34 @@ MDX 可以在 Markdown 文档中使用 JSX。
 
 ![暮归](outputs/lake.png "远山、松林和最后一班归帆。")
 
-<AudioPlayer path="outputs/door.wav" label="门开了 · 角色配音" />
+<File path="outputs/door.wav" label="门开了 · 角色配音" />
 
 [打开原件](outputs/door.wav)
 ```
 
 - **术语库**：直接写词条或别名。悬停或点按虚线词条查看释义。在「＋ → 术语库」中管理词条与反馈，已有回答的标记也会随之更新。使用最近可见的一份词库，不合并。
 - **图片**：标题和说明都可省略。进入视口才请求预览，超过 16 MiB 需要手动点按。点图片可全屏、缩放、拖动。
-- **音频**：点播放时才加载。标题里的 ` · ` 分隔主副标题；倍速、循环、音量、打开和下载在右侧的「•••」里。
+- **音频**：`File` 自动显示播放器，点播放时才加载。旧消息里的 `AudioPlayer` 仍可用。标题里的 ` · ` 分隔主副标题；倍速、循环、音量、打开和下载在右侧的「•••」里。
 
 图片和音频要独立成段，前后留空行。只打开原件时，使用普通文件链接。示例中的文件需要实际存在于当前对话工作目录下。句中本地文件、列表中的媒体和代码等保持原生 Markdown 行为。支持哪些格式取决于扩展名和浏览器解码能力，不嵌入外部地址或 SVG。
+
+## 直接在回答中阅读文件
+
+```markdown
+<File path="src/app.ts" lines="12-26" />
+
+<File path="README.md" />
+
+<Directory path="src" depth="2" />
+```
+
+`File` 按扩展名选择已安装的 Pi Files 查看器。`view="source"` 显示源码，`lines="12-26"` 只显示第 12 到 26 行并保留原行号。复制按钮只复制当前片段。文件修改后行号可能错位。
+
+`Directory` 按需展开，点击文件在目录下方预览。`depth` 可选，限制可展开的层数，不会预读整棵树。用 `.` 表示当前工作目录。详见[参数与限制](plugin/embed/README.md)。
+
+![隔离环境实测：源码片段、Markdown 预览与目录](docs/workspace.png)
+
+点击面板标题收起或展开，拖动底边或用上下键调整高度，双击恢复初始高度。`height` 只指定起始值，调整只影响这一处显示。图片和音频保留自己的紧凑布局。
 
 **文件是实时引用，不是附件。** 读取受当前阅读者的 Pi Files 权限约束。替换文件后，旧消息再次加载可能看到新版本；删除后可能无法访问。详见[安全与隐私](SECURITY.md)。
 
@@ -38,7 +56,7 @@ MDX 可以在 Markdown 文档中使用 JSX。
 <Thing id="ID" height="480" />
 ```
 
-第一种只打开原件。第二种在正文中嵌入 Thing 自己的原生视图，点击标题也可以打开原件。默认由 Roam 选择视图，也可通过 `view` 指定完整的 View ID。无需为每个 Kind 新写渲染器。详见 [Thing 插件](plugin/thing/README.md)。
+第一种只打开原件。第二种在正文中嵌入 Thing 自己的原生视图，收起时保留已挂载的视图，打开原件的入口在「⋯」中。默认由 Roam 选择视图，也可通过 `view` 指定完整的 View ID。无需为每个 Kind 新写渲染器。详见 [Thing 插件](plugin/thing/README.md)。
 
 **这是实时引用，不是快照。** 当前阅读者的权限决定能否查看和操作。即使是历史回答，也会显示最新内容；在视图里编辑会修改原件。需要保留生成报告时的状态，请改用静态导出。
 

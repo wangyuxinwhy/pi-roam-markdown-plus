@@ -15,6 +15,9 @@ import type { Location } from "@earendil-works/pi-roam/v1/harness";
 import { useRef, useLayoutEffect } from "react";
 import { Resource, type ResourceProps } from "./contract.web.ts";
 import { relative } from "./path.ts";
+import { element } from "../core/contract.web.ts";
+import { file, directory } from "./spec.ts";
+import { FileBlock, Directory } from "./workspace.tsx";
 import css from "./embed.module.css";
 function InChat(props: ResourceProps) {
 	const at = useConversationLocation(props.session, props.conversation);
@@ -125,4 +128,8 @@ function Resolved({
 		</div>
 	);
 }
-export default defineFacet((_, self) => self.contribute(Components, [componentOf(Resource, InChat)]));
+export default defineFacet((_, self) => {
+	self.contribute(Components, [componentOf(Resource, InChat)]);
+	element(self, { ...file, component: FileBlock });
+	element(self, { ...directory, component: Directory });
+});

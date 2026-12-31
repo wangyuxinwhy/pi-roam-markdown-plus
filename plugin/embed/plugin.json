@@ -2,6 +2,6 @@
 	"name": "edic.embed",
 	"title": "Markdown+ · 资源",
 	"requires": ["edic.markdown", "pi.sessions", "pi.files", "pi.transcript"],
-	"description": "Workspace embed for Markdown+",
-	"version": "0.2.1"
+	"description": "Preview workspace files and browse directories directly in answers.",
+	"version": "0.3.0"
 }

@@ -81,10 +81,50 @@ try {
 	await wait("!!document.querySelector('[data-md-thing-unavailable]')");
 	await wait(`!!document.querySelector('[data-md-thing-status="missingView"]')`);
 	assert.deepEqual(
-		await b.evaluate(`Array.from(document.querySelectorAll('[data-md-thing-view]'),el=>el.style.height)`),
+		await b.evaluate(
+			`Array.from(document.querySelectorAll('[data-md-thing-view]'),el=>el.closest('[data-md-body]').style.height)`,
+		),
 		["420px", "284px"],
 	);
-	assert.equal(await b.evaluate('document.querySelectorAll("[data-md-thing-open]").length'), 4);
+	assert.equal(await b.evaluate('document.querySelectorAll("[data-md-thing-open]").length'), 1);
+	const frames = `Array.from(document.querySelectorAll('[data-md-body]'))`;
+	const handle = "[data-md-panel] [role=separator]";
+	await b.evaluate(
+		`window.original=${docs}[0];document.querySelector('${handle}').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));true`,
+	);
+	await wait(`${frames}[0].style.height==='444px' && ${frames}[1].style.height==='284px'`);
+	for (const closed of [true, false]) {
+		await b.evaluate(`document.querySelector('[data-md-toggle]').click();true`);
+		await wait(`${frames}[0].hidden===${closed}`);
+	}
+	await b.evaluate(`document.querySelector('${handle}').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));true`);
+	await wait(`${frames}[0].style.height==='420px' && window.original===${docs}[0]`);
+	await b.evaluate(`document.querySelector('${handle}').scrollIntoView({block:'center'});true`);
+	await new Promise((r) => setTimeout(r, 350));
+	const grip = await b.box(handle);
+	const mouse = (type, dy, buttons) =>
+		b.call("Input.dispatchMouseEvent", {
+			type,
+			x: grip.x + grip.width / 2,
+			y: grip.y + grip.height / 2 + dy,
+			button: "left",
+			buttons,
+			clickCount: 1,
+		});
+	await mouse("mousePressed", 0, 1);
+	await mouse("mouseMoved", 42, 1);
+	await mouse("mouseReleased", 42, 0);
+	await wait(`${frames}[0].style.height==='462px' && ${frames}[1].style.height==='284px'`);
+	await b.evaluate(`document.querySelector('[data-md-panel-menu]').scrollIntoView({block:'center'});true`);
+	await new Promise((r) => setTimeout(r, 300));
+	await b.click("[data-md-panel-menu]");
+	await wait(`!!document.querySelector('[data-md-reset]')`);
+	await new Promise((r) => setTimeout(r, 250));
+	await b.click("[data-md-reset]");
+	await wait(`${frames}[0].style.height==='420px' && window.original===${docs}[0]`);
+	console.log(
+		"PASS: drag and keyboard resize, independent heights, collapse without unmounting, reset via menu and double click",
+	);
 	const identity = await b.evaluate(`(()=>{
 		const link=document.querySelector('[data-md-thing-link]');
 		return [link.querySelector(':scope > svg[aria-hidden="true"]')!==null,link.querySelector('span').textContent,

@@ -1,5 +1,7 @@
 import { defineFacet } from "@earendil-works/pi-roam/v1";
 import {
+	componentOf,
+	Components,
 	useComponent,
 	useSheet,
 	MoreHorizIcon,
@@ -11,7 +13,7 @@ import { useSessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
 import { Button, IconButton, ImageViewer } from "@earendil-works/elanor-react";
 import type { ImageViewerItem } from "@earendil-works/elanor-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Resource, type PlayerProps } from "../embed/contract.web.ts";
+import { PicturePresentation, Resource, type PlayerProps } from "../embed/contract.web.ts";
 import { enhance, type ElementProps } from "../core/contract.web.ts";
 import { picture } from "./spec.ts";
 import css from "./picture.module.css";
@@ -278,4 +280,7 @@ function ImageBlock({ attributes: { path, label, caption, mode }, scope }: Eleme
 		/>
 	);
 }
-export default defineFacet((_, self) => enhance(self, { ...picture, component: ImageBlock }));
+export default defineFacet((_, self) => {
+	self.contribute(Components, [componentOf(PicturePresentation, PictureBlock)]);
+	enhance(self, { ...picture, component: ImageBlock });
+});

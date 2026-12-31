@@ -1,5 +1,6 @@
 import { defineFacet, ThingPlace, type SessionId, type ThingId, type ViewId } from "@earendil-works/pi-roam/v1";
 import {
+	Menu,
 	DockToRightIcon,
 	OpenInFullIcon,
 	HostedView,
@@ -17,6 +18,7 @@ import { createContext, use, useState } from "react";
 import { element, enhance, type ElementProps } from "../core/contract.web.ts";
 import { thingReference, spec } from "./spec.ts";
 import { SymbolIcon } from "../core/symbols.tsx";
+import { Panel } from "../core/panel.tsx";
 import css from "./thing.module.css";
 
 const Inside = createContext(false);
@@ -71,7 +73,7 @@ function Placeholder({
 	);
 }
 
-function Live({ target, view, height }: { target: Subject; view?: ViewId; height: number }) {
+function Live({ target, view }: { target: Subject; view?: ViewId }) {
 	const pick = useViewOrder(target, { where: "tab", asked: view });
 	const [piece, setPiece] = useState<readonly string[]>([]);
 	if (pick.kind === "loading") return <Placeholder state="loading" variant="inset" />;
@@ -80,7 +82,7 @@ function Live({ target, view, height }: { target: Subject; view?: ViewId; height
 	if (pick.kind !== "view" || (view && view !== pick.shown.entry.id))
 		return <Placeholder state="missingView" variant="inset" />;
 	return (
-		<div className={css.frame} style={{ height }} data-md-thing-view={pick.shown.entry.id}>
+		<div className={css.frame} data-md-thing-view={pick.shown.entry.id}>
 			<Inside value={true}>
 				<HostedView target={target} view={pick.shown.entry.id} piece={piece} onPiece={setPiece} />
 			</Inside>
@@ -101,11 +103,11 @@ function Reference({ session, attributes }: { session: SessionId; attributes: El
 		return <Placeholder state={at ?? "unavailable"} variant={link ? "badge" : "panel"} label={attributes.label} />;
 	const target: Subject = { kind: "thing", workspace: at.workspace, thing };
 	const open = () => (side ? side.open(thing) : links.open(target));
+	const Icon = kindIcon(at.kind);
+	const kind = names.kind(at.kind);
+	const title = names.thing(at.kind, at.name);
+	const label = attributes.label || title;
 	if (link) {
-		const Icon = kindIcon(at.kind);
-		const kind = names.kind(at.kind);
-		const title = names.thing(at.kind, at.name);
-		const label = attributes.label || title;
 		return (
 			<div className={css.link} data-md-thing={thing}>
 				<button
@@ -128,17 +130,23 @@ function Reference({ session, attributes }: { session: SessionId; attributes: El
 		);
 	}
 	return (
-		<div className={css.card} data-md-thing={thing}>
-			<button type="button" className={css.open} title={at.name} onClick={open} data-md-thing-open="">
-				<span dir="auto">{attributes.label || at.name}</span>
-				{side ? <DockToRightIcon /> : <OpenInFullIcon />}
-			</button>
-			<Live
+		<div data-md-thing={thing}>
+			<Panel
 				key={`${at.workspace}:${thing}:${view ?? ""}`}
-				target={target}
-				view={view}
+				icon={<Icon />}
+				label={label}
+				title={title}
+				meta={kind}
 				height={Number(attributes.height ?? 420)}
-			/>
+				copy={{ value: `thing://${thing}`, label: "复制对象链接" }}
+				menu={
+					<Menu.Item icon={side ? <DockToRightIcon /> : <OpenInFullIcon />} onClick={open} data-md-thing-open="">
+						{side ? "在侧栏打开" : "打开原件"}
+					</Menu.Item>
+				}
+			>
+				<Live target={target} view={view} />
+			</Panel>
 		</div>
 	);
 }

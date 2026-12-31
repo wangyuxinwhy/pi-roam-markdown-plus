@@ -57,19 +57,19 @@ Require `AnswerBody + scope`. The tool stages and verifies each patch on tempora
 
 ## 4. Install one independent folder source
 
-Copy the **contents of `plugin/`** into a new, private, stable directory on the server Mac, for example `~/Library/Application Support/pi-roam-md-plus/0.8.2/`. Use a separate copy, not a symlink to the checkout. Keep it outside Pi's auto-discovered plugin folders. The new directory must directly contain `package.json`, `core/`, `glossary/`, `embed/`, `audio/`, `image/`, `thing/`, `links/`, `links-github/` and `links-feishu/`. Copy the whole source, not the repository root or nine separately registered subfolders. Its `package.json` declares all nine plugins via `chord.plugins`.
+Copy the **contents of `plugin/`** into a new, private, stable directory on the server Mac, for example `~/Library/Application Support/pi-roam-md-plus/0.9.0/`. Use a separate copy, not a symlink to the checkout. Keep it outside Pi's auto-discovered plugin folders. The new directory must directly contain `package.json`, `core/`, `glossary/`, `embed/`, `audio/`, `image/`, `thing/`, `links/`, `links-github/` and `links-feishu/`. Copy the whole source, not the repository root or nine separately registered subfolders. Its `package.json` declares all nine plugins via `chord.plugins`.
 
 With the **patched Pi running**, use **Plugins → Add plugin** and enter the full absolute path of that copy on the server. Choose **Look up**, review all nine names and requirements, and confirm **Install** only if they match. Alternatively, if the `pi-roam` CLI targets that Pi, use this **instead** of the UI:
 
 ```sh
-pi-roam plugin install "$HOME/Library/Application Support/pi-roam-md-plus/0.8.2"
+pi-roam plugin install "$HOME/Library/Application Support/pi-roam-md-plus/0.9.0"
 ```
 
 Pi watches the folder in place; keep it available and protected from untrusted edits. Do not add a second copy with the same plugin names. The CLI takes a directory path, not a `dir:` key. These are Pi Roam's documented folder-source rules: see the built-in docs `pi:pi-roam` (Plugins), `pi:plugins` (Layouts, C), `pi:writing-plugins` and `pi:target-api` (Plugin sources).
 
 Verify that `edic.markdown`, `edic.glossary`, `edic.embed`, `edic.audio`, `edic.image`, `edic.thing`, `edic.links`, `edic.links.github` and `edic.links.feishu` are loaded without errors. If previously switched off, enable the core first, then thing, glossary, links and embed, then the link providers, audio and image. Remote link metadata is [opt-in](smart-links.md). Check an assistant answer in a test session: ordinary Markdown should still render, and a standalone `![Example](outputs/example.png)` should show a picture when that file exists in the session's working folder and the reader can access it. User messages are not the test surface.
 
-Upgrading a 0.6.x or 0.7.x folder source on the same already-patched host? Both Transcript diffs are unchanged. Confirm `AnswerBody + scope`, back up the installed source and preserve any deliberately omitted plugins. Update the registered folder in place, including its `package.json` and all enabled providers (the Elements API changed), then apply and check the plugin list. Do not add a second copy beside the old source.
+Upgrading a 0.6.x, 0.7.x or 0.8.x folder source on the same already-patched host? Both Transcript diffs are unchanged. Confirm `AnswerBody + scope`, back up the installed source and preserve any deliberately omitted plugins. Update the registered folder in place, including its `package.json` and all enabled providers. Remove obsolete files: `audio/worker.ts` is replaced by `embed/worker.ts` in 0.9. Check for unrelated pending changes before applying, then verify the plugin list. Do not add a second copy beside the old source.
 
 ## Rollback and updates
 

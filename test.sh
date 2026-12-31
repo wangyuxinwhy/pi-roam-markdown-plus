@@ -72,10 +72,16 @@ run BASELINE=1 node tests/page.mjs
 echo '== Glossary and images =='
 run node tests/glossary.mjs
 run node tests/image.mjs
+echo '== File and Directory =='
+run node tests/workspace.mjs
 echo '== Live Roam Thing views =='
 run node tests/thing.mjs
 echo '== Smart links and explicit cards =='
 run node tests/links.mjs
+
+echo '== Historical audio syntax =='
+run LEGACY_AUDIO=tag node tests/audio.mjs
+run LEGACY_AUDIO=image node tests/audio.mjs
 
 # Give the streaming tests time to interact before the faux answer is committed.
 worker="$roam/src/api/v1/testing/faux-model-provider/worker.ts"

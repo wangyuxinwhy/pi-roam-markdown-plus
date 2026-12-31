@@ -1,5 +1,12 @@
 # Changes
 
+## 0.9.0 — Workspace files, directories and resizable embeds
+
+- Add standalone `File` and `Directory` blocks. Read numbered source excerpts, switch between text previews and source, or browse a folder and preview files in place. References use the current reader's Files access.
+- Recommend `File` for audio. Retain `AudioPlayer` and older image-style audio without rewriting stored messages. Replace `audio/worker.ts` with `embed/worker.ts` when upgrading.
+- Give Thing embeds an identity header, collapse control and resizable height. Open the original from **⋯**; ordinary Thing links still open directly. Shared layout is internal, not a new tag.
+- No Transcript patch changes or new data collection.
+
 ## 0.8.2 — Audio spacing and Thing references
 
 - Give the audio player even padding and reserve room for the seek thumb at both ends.

@@ -13,7 +13,7 @@ for (const example of [{ level: "bad" }, { level: "{js}" }, { level: "ok", oncli
 }
 const dir = await mkdtemp(join(tmpdir(), "md-guide-"));
 const plugin = join(dir, "plugin"),
-	worker = join(plugin, "audio/worker.ts"),
+	worker = join(plugin, "embed/worker.ts"),
 	off = join(dir, "provider.ts");
 let t, h;
 async function read() {
@@ -31,8 +31,9 @@ try {
 	);
 	const first = await read();
 	assert.doesNotMatch(first, /<Compare|<Panel|edic\.markdown\.examples|container tag/);
-	assert.ok(first.includes('<AudioPlayer path="outputs/file.wav" />'));
-	assert.ok(first.includes("edic.audio"));
+	assert.ok(first.includes('<File path="outputs/file.wav" />'));
+	assert.ok(first.includes("edic.embed") && first.includes('<Directory path="src" />'));
+	assert.doesNotMatch(first, /AudioPlayer|FileTree|<Diff/);
 	assert.ok(first.includes('![Title](outputs/image.png "Optional caption")'));
 	assert.ok(first.includes("edic.image"));
 	assert.ok(first.includes("[Title](thing://ID)") && first.includes('<Thing id="ID"'));
@@ -67,14 +68,14 @@ try {
 	assert.equal((await h.ask("Ask a subagent", ctx)).status, "done");
 	assert.ok(child?.session && main && child.session !== main);
 	assert.match(h.results()[0].text, /checked/);
-	assert.ok(child.guide.includes('<AudioPlayer path="outputs/file.wav" />'));
+	assert.ok(child.guide.includes('<File path="outputs/file.wav" />'));
 	assert.doesNotMatch(child.guide, /<Compare|<Panel|edic\.markdown\.examples/);
 	assert.doesNotMatch(child.guide, /pi__docs__tools__read/);
 	console.log("PASS: zero-tool subagent gets MD+ without a forbidden tool recommendation");
 	await rename(worker, off);
 	await t.apply(ctx);
 	await h.reload(ctx);
-	assert.doesNotMatch(await read(), /outputs\/file\.wav|edic\.audio/);
+	assert.doesNotMatch(await read(), /outputs\/file\.wav|edic\.embed|<Directory/);
 	console.log("PASS: no stale section after removing provider");
 	await rename(off, worker);
 	await t.apply(ctx);

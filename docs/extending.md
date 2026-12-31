@@ -12,7 +12,7 @@ Register trusted plugin code, not answer-supplied code. Declare the plugins you 
 
 ## Explicit elements
 
-`element(self, { ...spec, component })` contributes to `Elements` v2. The name is the tag. It is **not** a Markdown matcher. Use `kind: "block"` for a standalone self-closing tag, `container` for paired standalone markers, `inline` for a paired inline tag containing plain words. Only block/container renderers receive `scope`. See [AudioPlayer](../plugin/audio/web.tsx) and [block fixtures](../tests/blocks.mjs).
+`element(self, { ...spec, component })` contributes to `Elements` v2. The name is the tag. It is **not** a Markdown matcher. Use `kind: "block"` for a standalone self-closing tag, `container` for paired standalone markers, `inline` for a paired inline tag containing plain words. Only block/container renderers receive `scope`. See [File and Directory](../plugin/embed/web.tsx) and [block fixtures](../tests/blocks.mjs).
 
 Pick a unique name. [Registration rules](../plugin/core/schema.ts) require 2–40 ASCII letters or digits starting with an uppercase letter, exclude reserved tags and allow at most 12 attribute names. Keys including `on*`, `src` and `href` are reserved. Attributes are nonblank strings, default 128 characters and at most 512. Unknown keys, braces, angle brackets and ASCII controls below 32 fail validation. A block's `id` is data: core removes one parser HTML namespace prefix. Use `values` or `validate` for semantic checks. Verify URLs separately and never spread arbitrary attributes onto DOM nodes.
 

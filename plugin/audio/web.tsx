@@ -1,8 +1,8 @@
 import { defineFacet } from "@earendil-works/pi-roam/v1";
-import { useComponent } from "@earendil-works/pi-roam/v1/web";
+import { componentOf, Components, useComponent } from "@earendil-works/pi-roam/v1/web";
 import { useSessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
 import { element, enhance, type ElementProps } from "../core/contract.web.ts";
-import { Resource, type PlayerProps } from "../embed/contract.web.ts";
+import { AudioPresentation, Resource, type PlayerProps } from "../embed/contract.web.ts";
 import { audioReference, player } from "./spec.ts";
 import { Player } from "./player.tsx";
 function Sound(props: PlayerProps) {
@@ -15,6 +15,7 @@ function Clip({ attributes: { path, mode = "embed", label = path.split("/").at(-
 	return <View {...scope} path={path} mode={mode} label={label} viewer="pi.files.sound" Player={Sound} />;
 }
 export default defineFacet((_, self) => {
+	self.contribute(Components, [componentOf(AudioPresentation, Sound)]);
 	element(self, { ...player, component: Clip });
 	enhance(self, { ...audioReference, component: Clip });
 });

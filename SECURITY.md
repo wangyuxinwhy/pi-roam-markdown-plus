@@ -14,7 +14,9 @@ Built-in providers render icons locally. No credential is required. [Optional me
 
 `thing://` is a local Markdown+ marker, not a browser protocol. A reference does not grant access. The reader's native Roam view can be interactive and may allow writes with the reader's permissions. A trusted plugin's view code may run when mounted. The supplied label is message text, not a verified identity; open the original to check the target. Don't include confidential names or IDs in a shared answer. Historical references show the current object, not a frozen copy.
 
-## Media
+## Files, directories and media
+
+Reading an answer can automatically load referenced files or list directories when they enter the viewport. Expanding a folder reads that level; selecting a file can load its viewer. A line range controls presentation, **not access**: the page reads the whole text before selecting lines. Neither a collapsed panel nor the hidden-file filter is an authorization boundary. Review installed Pi Files viewers as trusted page code. The built-in HTML viewer uses the host's sandboxed, script-free page route; Markdown+ adds no trust switch.
 
 The embed layer checks relative paths, the active conversation location and the native viewer registry. It checks the resolved file through the **reader's** Files handle. It does not ask the agent to fetch a missing file or borrow the machine owner's credentials. This is not an OS sandbox; the host Files service enforces access. Use only workspaces and collaborators you trust. A relative name is not proof of file identity, and the file can change between checks and reads.
 

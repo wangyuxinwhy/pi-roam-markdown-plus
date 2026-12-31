@@ -5,7 +5,10 @@ import { spec, thingReference } from "../plugin/thing/spec.ts";
 import { picture } from "../plugin/image/spec.ts";
 import { player, audioReference } from "../plugin/audio/spec.ts";
 import { card } from "../plugin/links/spec.ts";
+import { file, directory, excerpt } from "../plugin/embed/spec.ts";
 const tags = new Map([
+	["file", file],
+	["directory", directory],
 	["thing", spec],
 	["audioplayer", player],
 	["linkcard", card],
@@ -18,6 +21,21 @@ function read(text, withGroup = group) {
 	return withGroup([...settled, ...open]);
 }
 const tag = '<Thing id="chart-1" height="480" view="local.plotly.chart" />';
+assert.equal(read('<File path="app.ts" lines="1-8" />')[0].def, file);
+assert.equal(read('<Directory path="src" />')[0].def, directory);
+assert.equal(read('<Directory path="." />')[0].def, directory);
+assert.deepEqual(excerpt("one\ntwo\nthree", "2-3"), { text: "two\nthree", first: 2 });
+assert.equal(excerpt("one\n", "2"), undefined);
+for (const source of [
+	'<File path="../secret" />',
+	'<Directory path="/" />',
+	'<File path="app.ts" lines="8-2" />',
+	'<File path="app" lines="0" />',
+	'<Directory path="src" depth="0" />',
+	'<File path="https://example.org/x" />',
+	'<File path="a" trust="true" />',
+])
+	assert.equal(active(read(source)[0]), false);
 const a = read("![销售趋势](thing://chart-1)")[0];
 const c = read(tag)[0];
 assert.equal(a.kind, "enhancement");

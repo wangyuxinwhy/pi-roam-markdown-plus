@@ -21,3 +21,6 @@ export type ResourceProps = Scope & {
 	Player: ComponentType<PlayerProps>;
 };
 export const Resource = plugin("edic.embed").component<ResourceProps>("resource");
+// Optional compact presentation for a native viewer. The legacy tag is not needed to play a File.
+export const AudioPresentation = plugin("edic.embed").component<PlayerProps>("audio-presentation");
+export const PicturePresentation = plugin("edic.embed").component<PlayerProps>("picture-presentation");
