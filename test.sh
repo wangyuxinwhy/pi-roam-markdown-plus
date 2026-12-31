@@ -74,7 +74,12 @@ run node tests/glossary.mjs
 run node tests/image.mjs
 echo '== Native and enhanced Mermaid =='
 run BASELINE=1 node tests/diagram.mjs
-run node tests/diagram.mjs
+if [[ ${MD_WEBKIT:-0} == 1 ]]; then
+  run clang -fobjc-arc -framework Cocoa -framework WebKit tests/diagram-webkit.m -o "$lab/hover-probe"
+  run MD_WEBKIT_PROBE="$lab/hover-probe" node tests/diagram.mjs
+else
+  run node tests/diagram.mjs
+fi
 echo '== File and Directory =='
 run node tests/workspace.mjs
 echo '== Live Roam Thing views =='

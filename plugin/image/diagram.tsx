@@ -112,10 +112,10 @@ export function DiagramReader({ source, children }: DiagramProps) {
 		}
 	}
 	return (
-		<div className={css.diagram} data-md-diagram="" data-wide={wide || undefined}>
+		<div className={`${css.diagram} ${overlay.surface}`} data-md-diagram="" data-wide={wide || undefined}>
 			<div
 				ref={box}
-				className={`${css.canvas} ${overlay.surface}`}
+				className={css.canvas}
 				data-actual={actual || undefined}
 				onClick={(e) => {
 					if (
@@ -144,7 +144,7 @@ export function DiagramReader({ source, children }: DiagramProps) {
 			{/* Leave the full column to the native fitter; only the overlay follows the drawing. */}
 			{svg && (
 				<div
-					className={`${css.rail} ${overlay.host}`}
+					className={`${css.rail} ${overlay.rail}`}
 					style={{ "--drawing-width": `${svg.viewBox.baseVal.width}px` } as CSSProperties}
 				>
 					<Menu.Root>

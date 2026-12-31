@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { BACKGROUND_CONTEXT as ctx, uuidv7, sessionOf } from "@earendil-works/pi-roam/v1";
@@ -109,6 +110,22 @@ try {
 		const point = (x, y) => b.call("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
 		// The right edge of a narrow drawing is not the right edge of the column.
 		const narrow = "[data-md-diagram]:not([data-wide]):has(figure[data-state=drawn])";
+		if (process.env.MD_WEBKIT_PROBE) {
+			// Reuse the actual renderer output and compiled CSS modules. No app
+			// scripts or network access; WebKit independently computes hover styles.
+			const { html, css } = await b.evaluate(`(()=>{
+ const html=document.querySelector('${narrow}').outerHTML;
+ const css=[...document.styleSheets,...document.adoptedStyleSheets]
+ .flatMap(sheet=>Array.from(sheet.cssRules,r=>r.cssText))
+ .filter(s=>/_overlay_|_diagram_/.test(s)&&!s.includes('url(')&&!s.includes('@import')).join('\\n');
+ return {html,css};})()`);
+			const input = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
+ <style>${css}
+ :root {--semantic-dimension-space-gap-small:8px;--semantic-dimension-space-padding-xxx-large:32px}
+ body {margin:10px;width:768px} figure {margin:0} button {width:24px;height:24px} * {box-sizing:border-box}
+ </style>${html}`;
+			execFileSync(process.env.MD_WEBKIT_PROBE, [], { input, timeout: 15000, stdio: ["pipe", "inherit", "inherit"] });
+		}
 		await b.size({ width: 1440, height: 610, phone: false });
 		// The Transcript is initially pinned to the latest answer. Let resize settle
 		// and scroll as a reader before targeting the centre of the tall drawing.

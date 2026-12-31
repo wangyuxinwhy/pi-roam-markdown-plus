@@ -1,5 +1,10 @@
 # Changes
 
+## 0.10.3 — Fix the hidden menu in WebKit
+
+- Resolve diagram hover on the common parent of the SVG and the menu. In macOS WebKit, the previous cross-sibling selector could leave the button transparent and unclickable even while the SVG matched `:hover`.
+- Add a native WKWebView regression probe for the rendered diagram and its bundled CSS. Run it with `MD_WEBKIT=1 ./test.sh`.
+
 ## 0.10.2 — Keep the diagram menu in reach
 
 - Anchor **⋯** at the drawing’s right edge, not the column’s. Keep it in view when the top of a tall diagram scrolls away, and stop triggering it over unrelated whitespace.

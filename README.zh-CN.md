@@ -4,7 +4,7 @@
 
 在 Pi Roam 的智能体回答中浏览目录、阅读源码片段、嵌入实时 Roam Thing、查词、听音频、查看大图。Markdown+ 只增强显示，**不改写消息**，复制与引用时保留原始 Markdown。
 
-> **0.10.2 源码预览版。** 非官方项目。仅适配 Pi Roam 1.12.0 的 macOS 构建 202612251826。原版 Transcript 没有 `AnswerBody` 接口，必须先使用配套的本地补丁；仅加载 `plugin/` 不能运行。未发布 npm 包。
+> **0.10.3 源码预览版。** 非官方项目。仅适配 Pi Roam 1.12.0 的 macOS 构建 202612251826。原版 Transcript 没有 `AnswerBody` 接口，必须先使用配套的本地补丁；仅加载 `plugin/` 不能运行。未发布 npm 包。
 
 ![图文、音频和词典在 Pi Roam 中的显示效果](docs/preview.png)
 

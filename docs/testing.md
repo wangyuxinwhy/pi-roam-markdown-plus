@@ -29,6 +29,10 @@ Test subprocesses get a clean environment with a temporary `HOME` and `TMPDIR`. 
 
 The suite uses the illustration in `tests/lake.png` and generates **silent** mono PCM WAV files in temporary workspaces. Speech synthesis and clipboard writes are stubbed in the test page. Downloads go into the temporary workspaces. The script removes its test directory on exit and does not write screenshots or test output into the checkout.
 
+## Optional native WebKit probe
+
+Run `MD_WEBKIT=1 ./test.sh` on macOS with the Command Line Tools and a graphical login. The Mermaid test also replays a synthetic drawing and the compiled overlay styles in a temporary, offscreen `WKWebView`. The test sends local drag-move events to that view to exercise WebKit’s CSS `:hover` handling without moving the system cursor. It checks the SVG, the trigger and the empty space separately, including both opacity and pointer hit testing. This complements Chromium interaction tests; it does not drive the installed app or test all of Pi in WebKit.
+
 ## Coverage
 
 | Surface | Checks |
@@ -53,4 +57,4 @@ echo "$log"
 
 Review logs for local paths before sharing.
 
-The suite does not test installation on a running server, native WebKit, other host versions, remote devices, real model providers or every media codec. The separate `node runtime.mjs test` command checks the patch and rollback procedure on temporary files; see [Installation](installation.md).
+The suite does not test installation on a running server, other host versions, remote devices, real model providers or every media codec. The separate `node runtime.mjs test` command checks the patch and rollback procedure on temporary files; see [Installation](installation.md).

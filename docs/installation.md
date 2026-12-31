@@ -57,12 +57,12 @@ Require `AnswerBody + scope`. The tool stages and verifies each patch on tempora
 
 ## 4. Install one independent folder source
 
-Copy the **contents of `plugin/`** into a new, private, stable directory on the server Mac, for example `~/Library/Application Support/pi-roam-md-plus/0.10.2/`. Use a separate copy, not a symlink to the checkout. Keep it outside Pi's auto-discovered plugin folders. The new directory must directly contain `package.json`, `core/`, `glossary/`, `embed/`, `audio/`, `image/`, `thing/`, `links/`, `links-github/` and `links-feishu/`. Copy the whole source, not the repository root or nine separately registered subfolders. Its `package.json` declares all nine plugins via `chord.plugins`.
+Copy the **contents of `plugin/`** into a new, private, stable directory on the server Mac, for example `~/Library/Application Support/pi-roam-md-plus/0.10.3/`. Use a separate copy, not a symlink to the checkout. Keep it outside Pi's auto-discovered plugin folders. The new directory must directly contain `package.json`, `core/`, `glossary/`, `embed/`, `audio/`, `image/`, `thing/`, `links/`, `links-github/` and `links-feishu/`. Copy the whole source, not the repository root or nine separately registered subfolders. Its `package.json` declares all nine plugins via `chord.plugins`.
 
 With the **patched Pi running**, use **Plugins → Add plugin** and enter the full absolute path of that copy on the server. Choose **Look up**, review all nine names and requirements, and confirm **Install** only if they match. Alternatively, if the `pi-roam` CLI targets that Pi, use this **instead** of the UI:
 
 ```sh
-pi-roam plugin install "$HOME/Library/Application Support/pi-roam-md-plus/0.10.2"
+pi-roam plugin install "$HOME/Library/Application Support/pi-roam-md-plus/0.10.3"
 ```
 
 Pi watches the folder in place; keep it available and protected from untrusted edits. Do not add a second copy with the same plugin names. The CLI takes a directory path, not a `dir:` key. These are Pi Roam's documented folder-source rules: see the built-in docs `pi:pi-roam` (Plugins), `pi:plugins` (Layouts, C), `pi:writing-plugins` and `pi:target-api` (Plugin sources).

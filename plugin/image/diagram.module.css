@@ -39,6 +39,5 @@
 .diagram > .rail button {
 	position: sticky;
 	top: var(--semantic-dimension-space-padding-xxx-large);
-	right: auto;
 	pointer-events: auto;
 }
