@@ -21,3 +21,12 @@ Pick a unique name. [Registration rules](../plugin/core/schema.ts) require 2–4
 `Hints` remains independent. Advertise the syntax the agent should write, not automatic decoration or compatibility spellings. Use `describeElements` with an explicit example, or contribute a static usage line. Never interpolate user content, remote titles or book data.
 
 The web registration API changed: replace `fromBlock` with a separate `kind: "block"` enhancement using `recognize`. Move `match`/`live` to `kind: "text"` enhancements. Replace `allowTag` by registering the explicit element separately. Rebuild and upgrade providers with core; the old registry contract is not interchangeable. Old **messages** need no migration: `![…](thing://…)` and `![…](file.wav)` still render via compatibility readers. These readers do not distinguish old from new messages.
+
+## Visual language
+
+Follow Pi Roam's `pi:page` (“The look”) and the surrounding Transcript. Start with an existing host pattern, not a separate Markdown+ theme.
+
+- Reading enhancements inherit the prose and leave the native link in charge. Use Elanor UI typography and semantic tokens for the surrounding controls, secondary text, borders, focus and spacing. Leave a hosted Thing's own UI to its view.
+- Prefer host controls (`IconButton`, `Button`, `Input`, `ImageViewer`) and Pi's `Menu` / `Popover` wrappers. Use the `/v1/web` icon for the **actual action**: `DockToRightIcon` for opening the side pane, `OpenInNewIcon` for a new tab. Brand marks identify services, not actions. Use original local artwork and record its provenance. See [notices](../THIRD_PARTY_NOTICES.md) for the small set of Elanor symbols missing from the 1.12 SDK.
+- Reuse `FileCard` where a single truncated line works. For `LinkCard`, a commit subject or document title often **is** the content. Preserve its full text and wrap metadata below it, even at 390px. Keep one real anchor, one tab stop, and a decorative external-link icon. Do not make a second button for the same action.
+- Check keyboard focus, touch, narrow layouts, light/dark themes, unavailable states and copy of the underlying answer. Don't put decorations in the Markdown or the agent hint.

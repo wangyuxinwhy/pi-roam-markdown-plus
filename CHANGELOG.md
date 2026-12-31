@@ -1,5 +1,11 @@
 # Changes
 
+## 0.8.1 — Roam-native controls and official marks
+
+- Use Elanor controls and Roam popup wrappers for image, audio and glossary actions. Use host theme tokens across media, Thing states and links. Distinguish opening a pane from following an external link. Preserve full wrapping resource titles and a single real anchor on narrow screens.
+
+- Replace the approximate Feishu icon with the Feishu Open Platform SVG artwork for both links and cards. GitHub continues to use the original Octicons mark. Both ship locally; rendering the icons makes no network requests.
+
 ## 0.8.0 — Reading enhancements and explicit elements
 
 - Web API change: independent `Enhancements` and `Elements` v2 registries. [Migrate plugin code](docs/extending.md); the two host patches are unchanged.

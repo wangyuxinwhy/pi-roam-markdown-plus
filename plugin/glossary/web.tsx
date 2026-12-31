@@ -18,7 +18,9 @@ import { key, names, initial, check } from "./book.ts";
 import css from "./book.module.css";
 
 import { inline } from "./links.ts";
-import { Glyph, Description } from "./card.tsx";
+import { AddIcon, CloseSmallIcon, ArrowBackIcon } from "@earendil-works/pi-roam/v1/web";
+import { Button, IconButton, Input, TextArea } from "@earendil-works/elanor-react";
+import { Description } from "./card.tsx";
 function References({ entry, allowed }: { entry: Entry | undefined; allowed: boolean }) {
 	const [rows, update] = useState(() => entry?.links?.map((item, i) => ({ ...item, id: i })) ?? []);
 	function add() {
@@ -30,14 +32,14 @@ function References({ entry, allowed }: { entry: Entry | undefined; allowed: boo
 			<div className={css.row}>
 				参考链接
 				{allowed && rows.length < 4 && (
-					<button className={css.mini} type="button" aria-label="添加链接" title="添加链接" onClick={add}>
-						<Glyph name="plus" />
-					</button>
+					<IconButton hierarchy="tertiary" type="button" aria-label="添加链接" title="添加链接" onClick={add}>
+						<AddIcon />
+					</IconButton>
 				)}
 			</div>
 			{rows.map(({ label, url, id }) => (
 				<div className={css.linkrow} key={id}>
-					<input
+					<Input
 						aria-label="链接标题"
 						maxLength={32}
 						placeholder="标题"
@@ -46,7 +48,7 @@ function References({ entry, allowed }: { entry: Entry | undefined; allowed: boo
 						readOnly={!allowed}
 						defaultValue={label}
 					/>
-					<input
+					<Input
 						aria-label="网址"
 						maxLength={1024}
 						placeholder="https://"
@@ -57,15 +59,15 @@ function References({ entry, allowed }: { entry: Entry | undefined; allowed: boo
 						defaultValue={url}
 					/>
 					{allowed && (
-						<button
+						<IconButton
+							hierarchy="tertiary"
 							type="button"
-							className={css.mini}
 							aria-label="移除链接"
 							title="移除链接"
 							onClick={() => update((old) => old.filter((t) => t.id !== id))}
 						>
-							<Glyph name="close" />
-						</button>
+							<CloseSmallIcon />
+						</IconButton>
 					)}
 				</div>
 			))}
@@ -148,12 +150,7 @@ function Editor({
 				if (held) await held.can.feedback!.suggest(suggestion, ctx);
 				else await make(workspace, Book, { name: "本会话词条", input: { feedback: suggestion } }, ctx);
 			} else if (!held)
-				await make(
-					workspace,
-					Book,
-					{ name: "本会话词条", input: { first, ...(rev ? { replace: rev } : {}) } },
-					ctx,
-				);
+				await make(workspace, Book, { name: "本会话词条", input: { first, ...(rev ? { replace: rev } : {}) } }, ctx);
 			else if (rev) await held.can.manage!.edit({ ...first, rev }, ctx);
 			else await held.can.addTerms!.add(first, ctx);
 		});
@@ -178,14 +175,14 @@ function Editor({
 					{above ? "上级共享" : side ? "当前会话" : "术语库"} · {entries.length} 条
 				</strong>
 				{selected ? (
-					<button onClick={() => show()} disabled={busy}>
+					<Button hierarchy="tertiary" iconStart={<ArrowBackIcon />} onClick={() => show()} disabled={busy}>
 						返回
-					</button>
+					</Button>
 				) : (
 					canAdd && (
-						<button data-gloss-add="" onClick={() => show({ mode: "add" })}>
-							＋ 添加
-						</button>
+						<Button iconStart={<AddIcon />} data-gloss-add="" onClick={() => show({ mode: "add" })}>
+							添加
+						</Button>
 					)
 				)}
 			</div>
@@ -206,19 +203,19 @@ function Editor({
 							</div>
 							<label>
 								反馈
-								<textarea name="note" required maxLength={360} rows={4} placeholder="哪里不准确？" />
+								<TextArea name="note" required maxLength={360} rows={4} placeholder="哪里不准确？" />
 							</label>
 						</>
 					) : (
 						<>
 							<label>
 								术语
-								<input name="term" required readOnly={!allowed} defaultValue={entry?.term} maxLength={64} />
+								<Input name="term" required readOnly={!allowed} defaultValue={entry?.term} maxLength={64} />
 							</label>
 							<div className={css.fields}>
 								<label>
 									中文译名
-									<input
+									<Input
 										name="translation"
 										readOnly={!allowed}
 										maxLength={80}
@@ -228,7 +225,7 @@ function Editor({
 								</label>
 								<label>
 									匹配别名
-									<input
+									<Input
 										name="aliases"
 										readOnly={!allowed}
 										defaultValue={entry?.aliases.join("，")}
@@ -237,17 +234,11 @@ function Editor({
 								</label>
 								<label>
 									音标
-									<input
-										name="ipa"
-										readOnly={!allowed}
-										defaultValue={entry?.ipa}
-										maxLength={80}
-										placeholder="/…/"
-									/>
+									<Input name="ipa" readOnly={!allowed} defaultValue={entry?.ipa} maxLength={80} placeholder="/…/" />
 								</label>
 								<label>
 									朗读文本
-									<input
+									<Input
 										name="pronunciation"
 										readOnly={!allowed}
 										defaultValue={entry?.pronunciation}
@@ -258,7 +249,7 @@ function Editor({
 							</div>
 							<label>
 								介绍
-								<textarea
+								<TextArea
 									name="definition"
 									readOnly={!allowed}
 									required
@@ -283,19 +274,20 @@ function Editor({
 						<p role="alert">词条有更新，请返回后重新打开。</p>
 					) : allowed ? (
 						<div className={css.row}>
-							<button type="submit" data-gloss-save="" disabled={busy}>
+							<Button type="submit" data-gloss-save="" disabled={busy}>
 								{feedback ? "提交反馈" : entry?.feedback.length ? "保存并解决反馈" : "保存"}
-							</button>
+							</Button>
 							{entry && canEdit && !feedback && (
-								<button
+								<Button
 									type="button"
 									data-gloss-remove=""
-									className={css.danger}
+									hierarchy="tertiary"
+									semantic="negative"
 									disabled={busy}
 									onClick={() => (confirm ? void remove() : ask(true))}
 								>
 									{confirm ? "确认删除" : "删除"}
-								</button>
+								</Button>
 							)}
 						</div>
 					) : (
@@ -305,8 +297,9 @@ function Editor({
 				</form>
 			) : (
 				<>
-					<input
-						type="search"
+					<Input
+						type="text"
+						role="searchbox"
 						placeholder="搜索术语、译名或别名"
 						aria-label="搜索术语、译名或别名"
 						value={query}

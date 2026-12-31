@@ -37,6 +37,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Material Symbols
+
+The five unchanged SVG paths in `plugin/core/symbols.tsx` are from Google Material Symbols Outlined via `@earendil-works/elanor-icons-react` 0.1.0. Copyright Google LLC. Adapted to an inline React renderer. See the [license](plugin/core/material/LICENSE), [notice](plugin/core/material/NOTICE) and [upstream revision](plugin/core/material/provenance.json).
+
+## Feishu mark
+
+`plugin/links-feishu/web.tsx` uses the three unmodified paths and fills from the [Feishu Open Platform](https://open.feishu.cn/document/home/index) [official favicon](https://lf-package-cn.feishucdn.com/obj/feishu-static/lark/open/doc/frontend/favicon-logo.svg) without its white background tile. Original SVG SHA-256: `247c4e35716c3263d04b697ad19ff1868cb8ed321a12454e27224d34ee11f1eb`. The logo identifies links to the service; its rights belong to the respective owner, not this project's MIT license. No endorsement is implied.
+
 ## GitHub mark
 
 [Octicons mark-github-16](https://github.com/primer/octicons/blob/main/icons/mark-github-16.svg), embedded in `plugin/links-github/web.tsx`.

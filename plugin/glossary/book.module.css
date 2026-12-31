@@ -1,5 +1,4 @@
-.term,
-.icon {
+.term {
 	all: unset;
 	font: inherit;
 	color: inherit;
@@ -17,8 +16,8 @@
 .term:focus-visible,
 .icon:focus-visible,
 .page :focus-visible {
-	outline: 2px solid var(--semantic-color-focus-ring);
-	outline-offset: 2px;
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
+	outline-offset: var(--semantic-dimension-border-width-focus-ring);
 }
 .meaning,
 .notes {
@@ -29,94 +28,48 @@
 	line-height: 1.6;
 }
 .float .tip {
-	display: block;
 	box-sizing: border-box;
-	width: min(368px, calc(100vw - 28px));
-	max-width: none;
+	width: min(var(--semantic-dimension-size-max-width-content-small), 90vw);
 	overflow-wrap: anywhere;
-	max-height: min(78vh, 480px, var(--available-height, 100vh));
+	max-height: min(75vh, var(--available-height, 100vh));
 	overflow: auto;
-	padding: 14px 18px 16px;
-	border-radius: 13px;
-	border: 0;
-	color: var(--semantic-color-text-primary);
-	background: var(--semantic-color-background-surface);
-	box-shadow:
-		0 7px 22px -5px #16213312,
-		0 2px 5px -2px #15233512,
-		0 0 0 1px color-mix(in srgb, currentColor 9%, transparent);
-	/* The portal sits outside Transcript. Use its UI font tokens, not the preview's system stack. */
 	font: var(--semantic-typography-ui-secondary);
-	line-height: 1.6;
-	text-align: left;
+	text-align: start;
 }
 .cap,
 .names,
 .actions,
 .phonetic,
 .references,
-.references a,
-.tip .icon {
+.references a {
 	display: flex;
 	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
 }
 .cap {
 	align-items: flex-start;
 	justify-content: space-between;
-	margin-right: -5px;
-	gap: 8px;
 }
-.names {
+.names,
+.phonetic,
+.references {
 	flex-wrap: wrap;
-	align-items: baseline;
 	min-width: 0;
-	padding: 3px 0;
-	gap: 4px 9px;
 }
 .tip .title {
 	font: var(--semantic-typography-ui-primary);
-	font-weight: 630;
-	line-height: 1.35;
-	letter-spacing: -0.02em;
+	font-weight: 600;
 	margin: 0;
 	color: inherit;
 }
-.tip small {
-	font-size: 0.78125rem;
+.tip small,
+.phonetic {
+	font: var(--semantic-typography-ui-secondary);
 	color: var(--semantic-color-text-secondary);
 }
 .actions {
 	flex: none;
-	gap: 2px;
-}
-.tip .icon {
-	justify-content: center;
-	width: 26px;
-	height: 26px;
-	color: var(--semantic-color-text-secondary);
-	border-radius: 6px;
-}
-.tip .icon:hover {
-	color: inherit;
-	background: color-mix(in srgb, currentColor 6%, transparent);
-}
-.phonetic {
-	flex-wrap: wrap;
-	gap: 5px;
-	color: var(--semantic-color-text-secondary);
-	font: inherit;
-	line-height: 1.4;
-	margin-top: 1px;
-	letter-spacing: 0.02em;
-}
-.phonetic .icon,
-.names .icon {
-	height: 22px;
-	width: 23px;
-	align-self: center;
-}
-.names .icon {
-	margin-left: -4px;
+	gap: var(--semantic-dimension-space-gap-xx-small);
 }
 .tip .icon[aria-busy="true"] {
 	color: var(--semantic-color-text-link);
@@ -124,7 +77,7 @@
 .tip .description {
 	font: inherit;
 	line-height: 1.72;
-	color: color-mix(in srgb, currentColor 84%, var(--semantic-color-text-secondary));
+	color: var(--semantic-color-text-primary);
 	white-space: pre-wrap;
 	display: block;
 	box-sizing: border-box;
@@ -132,7 +85,7 @@
 	max-inline-size: none;
 	text-align: start;
 	text-wrap: wrap;
-	margin: 8px 0 0;
+	margin: var(--semantic-dimension-space-gap-small) 0 0;
 }
 .tip a,
 .meaning a {
@@ -142,49 +95,43 @@
 .tip a:hover,
 .meaning a:hover {
 	text-decoration: underline;
-	text-underline-offset: 3px;
+	text-underline-offset: var(--semantic-dimension-space-gap-xx-small);
 }
 .tip .description a {
-	border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-bottom: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-primary);
 }
 .tip .description a:hover {
 	border-color: currentColor;
 	text-decoration: none;
 }
 .references {
-	gap: 6px 20px;
+	gap: var(--semantic-dimension-space-gap-small) var(--semantic-dimension-space-gap-large);
 	flex-wrap: wrap;
-	margin-top: 12px;
+	margin-top: var(--semantic-dimension-space-gap-large);
 }
 .references a {
-	font-size: 0.8125rem;
-	font-weight: 500;
-	gap: 3px;
+	font: var(--semantic-typography-ui-secondary);
+	gap: var(--semantic-dimension-space-gap-xx-small);
 }
 .references svg {
+	width: 1em;
+	height: 1em;
 	flex: none;
 }
 .fields {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
-	gap: 12px;
+	grid-template-columns: repeat(auto-fit, minmax(min(9em, 100%), 1fr));
+	gap: var(--semantic-dimension-space-gap-medium);
 }
 .refs {
 	display: grid;
-	gap: 7px;
+	gap: var(--semantic-dimension-space-gap-small);
 }
 .linkrow {
 	display: grid;
 	grid-template-columns: 1fr 1.9fr auto;
 	align-items: center;
-	gap: 7px;
-}
-.page .mini {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	border: 0;
-	padding: 5px;
+	gap: var(--semantic-dimension-space-gap-small);
 }
 .form label,
 .form {
@@ -194,10 +141,10 @@
 .page {
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
+	gap: var(--semantic-dimension-space-gap-medium);
 	height: 100%;
 	overflow: auto;
-	padding: 18px;
+	padding: var(--semantic-dimension-space-padding-large);
 	box-sizing: border-box;
 	font: inherit;
 	line-height: 1.5;
@@ -209,41 +156,29 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 10px;
-}
-.page button,
-.page input,
-.page textarea {
-	font: inherit;
-	color: inherit;
-	border-radius: 7px;
-	padding: 7px 10px;
-	border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
-	background: transparent;
+	gap: var(--semantic-dimension-space-gap-medium);
 }
 .page input,
 .page textarea {
-	width: 100%;
 	min-width: 0;
+	width: 100%;
 	box-sizing: border-box;
-	resize: vertical;
 }
-.page button {
-	cursor: pointer;
-}
-.page button:hover {
+.page .item:hover {
 	background: var(--semantic-color-background-fill-ghost-neutral-hover);
 }
-.page button:disabled {
-	opacity: 0.5;
-}
 .page .item {
+	cursor: pointer;
+	background: none;
+	color: inherit;
+	font: inherit;
+	border-radius: var(--semantic-dimension-radius-small);
 	display: grid;
-	gap: 3px;
+	gap: var(--semantic-dimension-space-gap-xx-small);
 	text-align: left;
 	border: 0;
 	overflow-wrap: anywhere;
-	padding: 7px 4px;
+	padding: var(--semantic-dimension-space-padding-small);
 }
 .item span,
 .notes,
@@ -265,12 +200,11 @@
 .form,
 .form label {
 	display: grid;
-	gap: 6px;
+	gap: var(--semantic-dimension-space-gap-small);
 }
 .form {
-	gap: 16px;
+	gap: var(--semantic-dimension-space-gap-large);
 }
-.page .danger,
 .page p[role="alert"] {
 	color: var(--semantic-color-text-negative);
 }

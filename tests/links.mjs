@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -140,6 +141,24 @@ try {
 		await b.evaluate(`document.querySelector('a[href="https://example.org/resource"]').textContent`),
 		"Fallback",
 	);
+	// Original provider paths in order, from the official SVGs in THIRD_PARTY_NOTICES.
+	// Check both render modes, excluding the host's separate external action icon.
+	for (const [index, sha] of [
+		"b9b3b853d453448426fabeb3bde9df1660b7daa0e458b0eadbef0dcb86226deb",
+		"b955002e1d4241adc9cff5c8c8c2919c8e19b2e3e31d293c2564c0d786353617",
+	].entries()) {
+		for (const list of [inline, cards]) {
+			const paths = await b.evaluate(
+				`Array.from(${list}[${index}].querySelector('svg').querySelectorAll('path'), p=>p.getAttribute('d')).join('|')`,
+			);
+			assert.equal(createHash("sha256").update(paths).digest("hex"), sha);
+		}
+	}
+	assert.ok(
+		await b.evaluate(
+			`${cards}.every(c=>c.matches('a[target="_blank"]') && !c.querySelector('button, a') && c.querySelector(':scope > svg[aria-hidden="true"]') && !c.textContent.includes('↗'))`,
+		),
+	);
 	await assert.rejects(readFile(join(home, "invocations")), { code: "ENOENT" });
 	console.log("PASS: native labels, code, navigation, icons and card fallback without account binding");
 	await bind(by.person);
@@ -167,6 +186,16 @@ try {
 	const calls = await readFile(join(home, "invocations"), "utf8");
 	assert.doesNotMatch(calls, /other|private|#review/);
 	assert.ok(calls.trim().split("\n").length <= 6);
+	await b.size({ width: 390, height: 844, phone: true });
+	await wait(`window.innerWidth===390`);
+	assert.ok(
+		await b.evaluate(`(()=>{
+		const card=${cards}[1], title=card.querySelector('bdi');
+		title.textContent='Separate Markdown reading enhancements from explicit elements';
+		return title.offsetHeight > parseFloat(getComputedStyle(title).lineHeight) && card.scrollWidth<=card.clientWidth && card.getBoundingClientRect().right<=innerWidth;
+	})()`),
+	);
+	console.log("PASS: official brand paths, native external action and wrapping title at 390px");
 	assert.deepEqual(b.errors, []);
 	console.log("PASS: simulated owner-bound title lookup, labels vs bare URLs, cards, scope checks and raw copy");
 } finally {

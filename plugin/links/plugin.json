@@ -1,7 +1,7 @@
 {
 	"name": "edic.links",
 	"title": "Markdown+ · Smart links",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Smart link support: Smart links.",
 	"requires": [
 		"edic.markdown"

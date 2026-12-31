@@ -1,5 +1,5 @@
 .resource {
-	margin-block: 0.85em;
+	margin-block: var(--semantic-dimension-space-gap-large);
 	overflow-wrap: anywhere;
 }
 .resource .link {
@@ -11,7 +11,7 @@
 	text-decoration: underline;
 }
 .link:focus-visible {
-	outline: 2px solid var(--semantic-color-focus-ring);
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
 }
 .resource small {
 	display: block;

@@ -1,36 +1,10 @@
 import { useState, useEffect, useRef } from "react";
-import { Popover } from "@earendil-works/elanor-react";
+import { IconButton } from "@earendil-works/elanor-react";
+import { EditIcon, ChatBubbleIcon, OpenInNewIcon, Popover } from "@earendil-works/pi-roam/v1/web";
+import { SymbolIcon } from "../core/symbols.tsx";
 import type { Entry } from "./contract.ts";
 import { inline, urlOf } from "./links.ts";
 import css from "./book.module.css";
-const paths = {
-	edit: "m15 5 4 4 M4 20l4.5-1L20 7.5a2.83 2.83 0 0 0-4-4L5 14.5 4 20Z",
-	feedback: "M8 18H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-5l-5 4v-4Z M8 9h8m-8 4h5",
-
-	close: "M6 6l12 12M6 18 18 6",
-
-	audio: "M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6 M19 6q6 6 0 12",
-	arrow: "M5 19 19 5M6 5h13v13",
-	plus: "M4 12h16M12 4v16",
-};
-export function Glyph({ name, size = 16 }: { name: keyof typeof paths; size?: number }) {
-	return (
-		<svg
-			width={size}
-			height={size}
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth="1.65"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-			aria-hidden="true"
-		>
-			<path d={paths[name]} />
-		</svg>
-	);
-}
-
 function Voice({ text }: { text: string }) {
 	const [status, set] = useState("idle"),
 		current = useRef<SpeechSynthesisUtterance | null>(null);
@@ -77,7 +51,8 @@ function Voice({ text }: { text: string }) {
 	}
 	return (
 		<>
-			<button
+			<IconButton
+				hierarchy="tertiary"
 				type="button"
 				data-gloss-voice=""
 				aria-label={"朗读 " + text}
@@ -86,8 +61,8 @@ function Voice({ text }: { text: string }) {
 				className={css.icon}
 				onClick={play}
 			>
-				<Glyph name="audio" size={16} />
-			</button>
+				<SymbolIcon name="VolumeUp" />
+			</IconButton>
 			{status === "missing" && <small role="status">本机英语语音不可用</small>}
 		</>
 	);
@@ -98,7 +73,7 @@ function Link({ label, url, external = false }: { label: string; url: string; ex
 	return (
 		<a href={href} target="_blank" rel="noopener noreferrer" title={href}>
 			{label}
-			{external && <Glyph name="arrow" size={12} />}
+			{external && <OpenInNewIcon />}
 		</a>
 	);
 }
@@ -121,6 +96,7 @@ export function Card({ entry, act }: { entry: Entry; act?: ((mode: "edit" | "fee
 							const label = mode === "edit" ? "查看 / 修订" : "反馈";
 							return (
 								<Popover.Close
+									render={<IconButton hierarchy="tertiary" />}
 									key={mode}
 									aria-label={label}
 									title={label}
@@ -128,7 +104,7 @@ export function Card({ entry, act }: { entry: Entry; act?: ((mode: "edit" | "fee
 									data-gloss-action={mode}
 									onClick={() => act(mode)}
 								>
-									<Glyph name={mode} size={15} />
+									{mode === "edit" ? <EditIcon /> : <ChatBubbleIcon />}
 								</Popover.Close>
 							);
 						})}

@@ -1,5 +1,5 @@
 import { Tooltip } from "@earendil-works/elanor-react";
-import { useAction, useHeld, useMe } from "@earendil-works/pi-roam/v1/web";
+import { OpenInNewIcon, useAction, useHeld, useMe } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useState, type ReactNode } from "react";
 import type { ProviderProps } from "./contract.web.ts";
 import type { titleService } from "./metadata.ts";
@@ -86,7 +86,7 @@ export function Preview(props: PreviewProps) {
 					{site} · {props.label || title ? summary : new URL(href).hostname}
 				</small>
 			</span>
-			<span aria-hidden="true">↗</span>
+			<OpenInNewIcon />
 		</a>
 	);
 }

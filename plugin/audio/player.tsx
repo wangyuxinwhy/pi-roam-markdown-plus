@@ -1,4 +1,6 @@
-import { Popover } from "@earendil-works/elanor-react";
+import { Button, IconButton } from "@earendil-works/elanor-react";
+import { CheckIcon, MoreHorizIcon, Popover } from "@earendil-works/pi-roam/v1/web";
+import { SymbolIcon } from "../core/symbols.tsx";
 
 import { useLayoutEffect, useRef, useState } from "react";
 import type { PlayerProps } from "../embed/contract.web.ts";
@@ -77,19 +79,15 @@ export function Player({ label, path, pending, open, download, url, knownDuratio
 				</div>
 				<Popover.Root>
 					<Popover.Trigger
-						className={css.more}
+						render={<IconButton hierarchy="tertiary" />}
 						data-md-more=""
 						aria-label={"更多操作 · " + title}
 						title="更多操作"
 					>
-						<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
-							<circle cx="3.5" cy="9" r="1.45" />
-							<circle cx="9" cy="9" r="1.45" />
-							<circle cx="14.5" cy="9" r="1.45" />
-						</svg>
+						<MoreHorizIcon />
 					</Popover.Trigger>
 					<Popover.Portal>
-						<Popover.Positioner className={css.float} align="end" side="bottom" sideOffset={5}>
+						<Popover.Positioner align="end" side="bottom" sideOffset={5}>
 							<Popover.Popup className={css.menu} data-md-options="" aria-label="音频选项">
 								<label className={css.item}>
 									播放速度
@@ -113,27 +111,16 @@ export function Player({ label, path, pending, open, download, url, knownDuratio
 										))}
 									</select>
 								</label>
-								<button
-									type="button"
+								<Button
+									hierarchy="tertiary"
 									className={css.item}
 									data-md-loop=""
 									aria-pressed={loop}
 									onClick={() => repeat((v) => !v)}
 								>
 									循环播放
-									<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-										{loop && (
-											<path
-												d="m2.5 8 3.5 3.5 7.5-8"
-												stroke="currentColor"
-												strokeWidth="1.6"
-												fill="none"
-												strokeLinecap="round"
-												strokeLinejoin="round"
-											/>
-										)}
-									</svg>
-								</button>
+									{loop && <CheckIcon />}
+								</Button>
 								<label className={css.item}>
 									音量
 									<input
@@ -152,12 +139,24 @@ export function Player({ label, path, pending, open, download, url, knownDuratio
 								</label>
 								{(open || download) && <hr />}
 								{open && (
-									<Popover.Close className={css.item} data-md-open="" onClick={open} disabled={pending}>
+									<Popover.Close
+										render={<Button hierarchy="tertiary" />}
+										className={css.item}
+										data-md-open=""
+										onClick={open}
+										disabled={pending}
+									>
 										打开原件
 									</Popover.Close>
 								)}
 								{download && (
-									<Popover.Close className={css.item} data-md-download="" onClick={download} disabled={pending}>
+									<Popover.Close
+										render={<Button hierarchy="tertiary" />}
+										className={css.item}
+										data-md-download=""
+										onClick={download}
+										disabled={pending}
+									>
 										下载
 									</Popover.Close>
 								)}
@@ -167,24 +166,17 @@ export function Player({ label, path, pending, open, download, url, knownDuratio
 				</Popover.Root>
 			</div>
 			<div className={css.transport}>
-				<button
-					type="button"
+				<IconButton
+					density="default"
+					hierarchy="secondary"
 					className={css.play}
 					data-md-play=""
 					disabled={pending && !playing}
 					aria-label={(playing ? "暂停" : "播放") + " · " + title}
 					onClick={toggle}
 				>
-					<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-						<path
-							d={
-								playing
-									? "M6 5h4v14H6zM14 5h4v14h-4z"
-									: "M6.5 4.7q0-1.6 1.45-.75l12 7.25q1.35.8 0 1.6l-12 7.25q-1.45.85-1.45-.75Z"
-							}
-						/>
-					</svg>
-				</button>
+					<SymbolIcon name={playing ? "Pause" : "PlayArrow"} />
+				</IconButton>
 				<div className={css.seek}>
 					<div className={css.track}>
 						<div style={{ width: (duration ? Math.min((at / duration) * 100, 100) : 0) + "%" }} />

@@ -1,7 +1,7 @@
 {
 	"name": "edic.glossary",
 	"title": "术语库",
-	"version": "0.3.0",
+	"version": "0.3.1",
 	"description": "Live, editable terms in MD+ answers, with aliases, reader feedback and agent additions.",
 	"requires": ["edic.markdown", "pi.harness", "pi.transcript"],
 	"icon": "menu_book"

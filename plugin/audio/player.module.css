@@ -1,19 +1,12 @@
-.player,
-.float .menu {
-	box-sizing: border-box;
-	font: var(--semantic-typography-ui-secondary);
-	color: var(--semantic-color-text-primary);
-	background: var(--semantic-color-background-surface);
-	box-shadow:
-		0 7px 22px -5px #16213312,
-		0 2px 5px -2px #15233512,
-		0 0 0 1px color-mix(in srgb, currentColor 9%, transparent);
-	text-align: start;
-}
 .player {
-	width: min(368px, 100%);
-	padding: 14px 18px 16px;
-	border-radius: 13px;
+	box-sizing: border-box;
+	width: min(var(--semantic-dimension-size-max-width-content-small), 100%);
+	padding: var(--semantic-dimension-space-padding-medium) var(--semantic-dimension-space-padding-large);
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-canvas);
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
 }
 .player audio {
 	display: none;
@@ -21,103 +14,56 @@
 .row,
 .transport,
 .names,
-.time {
+.time,
+.menu .item {
 	display: flex;
 	align-items: center;
-	gap: 10px;
+	gap: var(--semantic-dimension-space-gap-small);
 }
 .names {
 	flex: 1;
 	flex-wrap: wrap;
 	align-items: baseline;
-	gap: 3px 8px;
 	min-width: 0;
 	overflow-wrap: anywhere;
 }
 .title {
 	font: var(--semantic-typography-ui-primary);
-	font-weight: 630;
-	line-height: 1.35;
-	letter-spacing: -0.02em;
 }
 .sub,
 .time {
 	color: var(--semantic-color-text-secondary);
-	font-size: 0.78125rem;
-}
-.player .more,
-.player .play,
-.menu .item {
-	all: unset;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	cursor: pointer;
-	box-sizing: border-box;
-	border-radius: 6px;
-}
-.player .more {
-	height: 27px;
-	width: 27px;
-	color: var(--semantic-color-text-secondary);
-	margin-right: -5px;
-	flex: none;
-}
-.more svg {
-	width: 18px;
-	height: 18px;
-}
-.player .more:hover,
-.player .more[data-popup-open],
-.menu button.item:hover {
-	background: color-mix(in srgb, currentColor 6%, transparent);
-	color: inherit;
+	font: var(--semantic-typography-ui-secondary);
 }
 .transport {
-	margin-top: 10px;
-	gap: 12px;
+	margin-top: var(--semantic-dimension-space-gap-small);
 }
 .player .play {
-	width: 30px;
-	height: 30px;
-	border-radius: 50%;
-	background: color-mix(in srgb, currentColor 7%, transparent);
 	flex: none;
-}
-.player .play:hover {
-	background: color-mix(in srgb, currentColor 13%, transparent);
-}
-.player .play:disabled,
-.menu .item:disabled {
-	opacity: 0.5;
-	cursor: progress;
+	border-radius: var(--semantic-dimension-radius-full);
 }
 .time {
-	gap: 5px;
 	white-space: nowrap;
-	font-size: 0.75rem;
 	font-variant-numeric: tabular-nums;
-}
-.time span {
-	opacity: 0.55;
+	gap: var(--semantic-dimension-space-gap-xx-small);
 }
 .seek {
 	position: relative;
 	flex: 1;
-	min-width: 30px;
-	height: 30px;
+	min-width: var(--semantic-dimension-size-medium);
+	height: var(--semantic-dimension-size-medium);
 	display: flex;
 	align-items: center;
 }
 .track {
 	width: 100%;
-	height: 3px;
-	border-radius: 5px;
-	background: color-mix(in srgb, currentColor 15%, transparent);
+	height: var(--semantic-dimension-border-width-large);
+	border-radius: var(--semantic-dimension-radius-full);
+	background: var(--semantic-color-border-secondary);
 }
 .track > div {
 	height: 100%;
-	border-radius: 5px;
+	border-radius: inherit;
 	background: currentColor;
 	position: relative;
 }
@@ -126,10 +72,10 @@
 	position: absolute;
 	top: 50%;
 	right: 0;
-	width: 8px;
-	height: 8px;
+	width: var(--semantic-dimension-space-gap-medium);
+	aspect-ratio: 1;
 	transform: translate(50%, -50%);
-	border-radius: 50%;
+	border-radius: var(--semantic-dimension-radius-full);
 	background: currentColor;
 }
 .seek input {
@@ -145,64 +91,38 @@
 .seek input:disabled {
 	cursor: default;
 }
-.player button:focus-visible,
-.seek:has(:focus-visible),
-.menu :focus-visible {
-	outline: 2px solid var(--semantic-color-focus-ring);
-	outline-offset: 2px;
+.seek:has(:focus-visible) {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
 }
-.float .menu {
-	border: 0;
-	display: block;
-	padding: 5px;
-	border-radius: 11px;
-	width: min(192px, calc(100vw - 28px));
+.menu {
+	box-sizing: border-box;
 	max-height: min(75vh, var(--available-height, 100vh));
 	overflow: auto;
 }
 .menu .item {
+	box-sizing: border-box;
 	width: 100%;
-	min-height: 33px;
 	justify-content: space-between;
-	gap: 9px;
-	padding: 4px 10px;
+	min-height: var(--semantic-dimension-size-medium);
+	font: var(--semantic-typography-ui-primary);
 }
 .menu label.item {
-	cursor: default;
+	padding-inline: var(--semantic-dimension-space-padding-small);
 }
-.menu .item select {
+.menu select {
 	font: inherit;
-	font-size: 0.8125rem;
 	background: transparent;
 	color: var(--semantic-color-text-secondary);
 	border: 0;
 	cursor: pointer;
 }
-.menu .item input {
-	width: 92px;
+.menu input {
+	width: 7em;
 	accent-color: currentColor;
 	cursor: pointer;
 }
 .menu hr {
 	border: none;
-	border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
-	margin: 5px 6px;
-}
-@media (pointer: coarse) {
-	.player .play,
-	.player .more {
-		width: 34px;
-		height: 34px;
-	}
-	.menu .item {
-		min-height: 40px;
-	}
-}
-@media (max-width: 360px) {
-	.player {
-		padding: 12px 14px 14px;
-	}
-	.transport {
-		gap: 9px;
-	}
+	border-top: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	margin-block: var(--semantic-dimension-space-gap-small);
 }

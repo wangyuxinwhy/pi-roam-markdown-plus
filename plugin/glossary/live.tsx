@@ -2,7 +2,7 @@ import { Card } from "./card.tsx";
 import { idOf, type SessionId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { plugin, useThing, useThings } from "@earendil-works/pi-roam/v1/web";
 import { useSessionSide, type SessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
-import { Popover } from "@earendil-works/elanor-react";
+import { Popover } from "@earendil-works/pi-roam/v1/web";
 import { useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 import type { ElementProps, LiveProps } from "../core/contract.web.ts";
 import { Book, type State, type Entry } from "./contract.ts";

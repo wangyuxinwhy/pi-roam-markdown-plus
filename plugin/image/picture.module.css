@@ -11,54 +11,33 @@
 	max-width: 100%;
 	width: fit-content;
 }
-.frame .trigger,
-.frame .more,
-.menu .item,
-.picture .placeholder {
+.frame .trigger {
 	all: unset;
 	box-sizing: border-box;
-	cursor: pointer;
-}
-.frame .trigger {
 	display: block;
 	cursor: zoom-in;
 	max-width: 100%;
-	border-radius: 10px;
+	border-radius: var(--semantic-dimension-radius-small);
+}
+.frame .trigger:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
 }
 .frame .trigger img {
 	display: block;
 	max-inline-size: 100%;
-	max-block-size: min(64vh, 640px);
+	max-block-size: min(64vh, 40rem);
 	width: auto;
 	height: auto;
 	object-fit: contain;
 	border-radius: inherit;
 	margin: 0;
 }
-.frame .more,
-.status,
-.float .menu {
-	background: var(--semantic-color-background-surface);
-	color: var(--semantic-color-text-primary);
-	box-shadow:
-		0 7px 22px -5px #16213312,
-		0 2px 5px -2px #15233512,
-		0 0 0 1px color-mix(in srgb, currentColor 9%, transparent);
-	font: var(--semantic-typography-ui-secondary);
-}
 .frame .more {
 	position: absolute;
-	top: 9px;
-	right: 9px;
-	display: grid;
-	place-items: center;
-	border-radius: 8px;
-	width: 29px;
-	height: 29px;
-}
-.frame .more svg {
-	width: 18px;
-	height: 18px;
+	top: var(--semantic-dimension-space-gap-small);
+	right: var(--semantic-dimension-space-gap-small);
+	background: var(--semantic-color-background-surface);
+	color: var(--semantic-color-icon-primary);
 }
 @media (hover: hover) and (pointer: fine) {
 	.frame:not(:hover):not(:focus-within) .more:not([data-popup-open]) {
@@ -66,53 +45,18 @@
 		pointer-events: none;
 	}
 }
-.frame .more:active {
-	transform: scale(0.96);
-}
-.float .menu {
-	box-sizing: border-box;
-	display: block;
-	border: none;
-	border-radius: 11px;
-	min-width: 136px;
-	padding: 5px;
-	max-height: var(--available-height, 80vh);
-	overflow: auto;
-}
-.menu .item {
-	display: flex;
-	align-items: center;
-	width: 100%;
-	min-height: 33px;
-	padding: 4px 10px;
-	border-radius: 6px;
-}
-.menu .item:hover,
-.picture .placeholder:hover {
-	background: color-mix(in srgb, currentColor 6%, transparent);
-}
 .picture .placeholder {
-	display: block;
-	padding: 10px 12px;
-	border-radius: 8px;
-	font: var(--semantic-typography-ui-secondary);
-	color: var(--semantic-color-text-secondary);
-}
-.placeholder:disabled {
-	cursor: progress;
-}
-.picture button:focus-visible,
-.menu button:focus-visible {
-	outline: 2px solid var(--semantic-color-focus-ring);
-	outline-offset: 2px;
+	max-width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
 }
 .picture .caption {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	text-align: center;
-	gap: 3px;
-	margin: 11px 0 0;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	margin: var(--semantic-dimension-space-gap-small) 0 0;
 	overflow-wrap: anywhere;
 }
 .caption .title,
@@ -123,30 +67,21 @@
 }
 .caption .title {
 	font: var(--semantic-typography-ui-primary);
-	font-weight: 650;
-	line-height: 1.42;
+	font-weight: 600;
 	color: var(--semantic-color-text-primary);
 }
 .caption .note {
 	font: var(--semantic-typography-ui-secondary);
-	font-weight: 400;
-	line-height: 1.55;
 	color: var(--semantic-color-text-secondary);
 }
 .status {
 	position: absolute;
-	bottom: 10px;
-	left: 10px;
+	bottom: var(--semantic-dimension-space-gap-small);
+	left: var(--semantic-dimension-space-gap-small);
 	display: block;
-	padding: 5px 9px;
-	border-radius: 7px;
-}
-@media (pointer: coarse) {
-	.frame .more {
-		width: 34px;
-		height: 34px;
-	}
-	.menu .item {
-		min-height: 41px;
-	}
+	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-small);
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-surface);
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-secondary);
 }

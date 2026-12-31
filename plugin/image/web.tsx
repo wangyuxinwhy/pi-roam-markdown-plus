@@ -1,7 +1,14 @@
 import { defineFacet } from "@earendil-works/pi-roam/v1";
-import { useComponent, useSheet, MoreHorizIcon } from "@earendil-works/pi-roam/v1/web";
+import {
+	useComponent,
+	useSheet,
+	MoreHorizIcon,
+	Menu,
+	DownloadIcon,
+	DockToRightIcon,
+} from "@earendil-works/pi-roam/v1/web";
 import { useSessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
-import { Popover, ImageViewer } from "@earendil-works/elanor-react";
+import { Button, IconButton, ImageViewer } from "@earendil-works/elanor-react";
 import type { ImageViewerItem } from "@earendil-works/elanor-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Resource, type PlayerProps } from "../embed/contract.web.ts";
@@ -102,7 +109,8 @@ function PictureBlock({ preview, label, path, caption, open, pending }: PlayerPr
 			{pic ? (
 				<Shown pic={pic} label={label} file={file} open={side ? open : undefined} />
 			) : (
-				<button
+				<Button
+					hierarchy="secondary"
 					type="button"
 					className={css.placeholder}
 					disabled={pending || phase === "loading"}
@@ -119,7 +127,7 @@ function PictureBlock({ preview, label, path, caption, open, pending }: PlayerPr
 								: phase === "loading"
 									? "加载中"
 									: "查看图片"}
-				</button>
+				</Button>
 			)}
 			{pic && (label !== file || caption) && (
 				<figcaption className={css.caption}>
@@ -198,37 +206,38 @@ function Shown({
 				>
 					<img ref={image} src={pic.src} alt={label} width={pic.width} height={pic.height} decoding="async" />
 				</ImageViewer.Trigger>
-				<Popover.Root>
-					<Popover.Trigger
+				<Menu.Root>
+					<Menu.Trigger
+						render={<IconButton hierarchy="secondary" />}
 						aria-label={"更多操作 · " + label}
 						title="更多操作"
 						className={css.more}
 						data-picture-more=""
 					>
 						<MoreHorizIcon />
-					</Popover.Trigger>
-					<Popover.Portal>
-						<Popover.Positioner className={css.float} align="end" sideOffset={4}>
-							<Popover.Popup className={css.menu} aria-label="图片选项">
+					</Menu.Trigger>
+					<Menu.Portal>
+						<Menu.Positioner align="end" sideOffset={4}>
+							<Menu.Popup aria-label="图片选项">
 								{typeof ClipboardItem !== "undefined" &&
 									typeof navigator.clipboard?.write === "function" &&
 									pic.width * pic.height <= 24000000 && (
-										<Popover.Close className={css.item} data-picture-copy="" onClick={copy}>
+										<Menu.Item data-picture-copy="" onClick={copy}>
 											复制图片
-										</Popover.Close>
+										</Menu.Item>
 									)}
 								{open && (
-									<Popover.Close className={css.item} data-picture-open="" onClick={open}>
+									<Menu.Item icon={<DockToRightIcon />} data-picture-open="" onClick={open}>
 										打开原件
-									</Popover.Close>
+									</Menu.Item>
 								)}
-								<Popover.Close className={css.item} data-picture-save="" onClick={save}>
+								<Menu.Item icon={<DownloadIcon />} data-picture-save="" onClick={save}>
 									下载
-								</Popover.Close>
-							</Popover.Popup>
-						</Popover.Positioner>
-					</Popover.Portal>
-				</Popover.Root>
+								</Menu.Item>
+							</Menu.Popup>
+						</Menu.Positioner>
+					</Menu.Portal>
+				</Menu.Root>
 				{status && (
 					<span role="status" className={css.status}>
 						{status}

@@ -1,10 +1,20 @@
 import { defineFacet, ThingPlace, type SessionId, type ThingId, type ViewId } from "@earendil-works/pi-roam/v1";
-import { HostedView, locatedThing, useHeld, useLinks, useLocate, type Target } from "@earendil-works/pi-roam/v1/web";
+import {
+	DockToRightIcon,
+	OpenInFullIcon,
+	HostedView,
+	locatedThing,
+	useHeld,
+	useLinks,
+	useLocate,
+	type Target,
+} from "@earendil-works/pi-roam/v1/web";
 import { useViewOrder } from "@earendil-works/pi-roam/v1/web/kit";
 import { useSessionSide } from "@earendil-works/pi-roam/v1/web/transcript";
 import { createContext, use, useState } from "react";
 import { element, enhance, type ElementProps } from "../core/contract.web.ts";
 import { thingReference, spec } from "./spec.ts";
+import { SymbolIcon } from "../core/symbols.tsx";
 import css from "./thing.module.css";
 
 const Inside = createContext(false);
@@ -46,24 +56,7 @@ function Placeholder({
 			data-md-thing-status={state}
 			data-md-thing-unavailable={state === "unavailable" ? "" : undefined}
 		>
-			<svg
-				aria-hidden="true"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				strokeWidth="2"
-				strokeLinecap="round"
-				strokeLinejoin="round"
-			>
-				{state === "loading" ? (
-					<>
-						<circle cx="12" cy="12" r="9" />
-						<path d="M12 7v5l3 2" />
-					</>
-				) : (
-					<path d="M13 7l3-3a3.54 3.54 0 0 1 5 5l-3 3M11 17l-3 3a3.54 3.54 0 0 1-5-5l3-3M4 4l3 3M10 2v3M2 10h3M20 20l-3-3M14 22v-3M22 14h-3" />
-				)}
-			</svg>
+			<SymbolIcon name={state === "loading" ? "Schedule" : "LinkOff"} />
 			<span>
 				{label && (
 					<>
@@ -108,7 +101,7 @@ function Reference({ session, attributes }: { session: SessionId; attributes: El
 		<div className={link ? css.link : css.card} data-md-thing={thing}>
 			<button type="button" className={css.open} title={at.name} onClick={open} data-md-thing-open="">
 				<span dir="auto">{attributes.label || at.name}</span>
-				<span aria-hidden="true">↗</span>
+				{side ? <DockToRightIcon /> : <OpenInFullIcon />}
 			</button>
 			{!link && (
 				<Live
