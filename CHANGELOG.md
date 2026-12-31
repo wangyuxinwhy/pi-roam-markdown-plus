@@ -1,5 +1,9 @@
 # Changes
 
+## 0.10.2 — Keep the diagram menu in reach
+
+- Anchor **⋯** at the drawing’s right edge, not the column’s. Keep it in view when the top of a tall diagram scrolls away, and stop triggering it over unrelated whitespace.
+
 ## 0.10.1 — Keep diagrams free of toolbars
 
 - Move all Mermaid actions into a single floating **⋯** menu, shared in style with pictures. It appears on hover or keyboard focus and remains available on touch screens. Click the drawing directly for full screen as before.

@@ -1,6 +1,6 @@
 import { IconButton, ImageViewer, type ImageViewerItem } from "@earendil-works/elanor-react";
 import { DownloadIcon, Menu, MoreHorizIcon, OpenInFullIcon, useSheet } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { DiagramProps } from "../core/contract.web.ts";
 import { SymbolIcon } from "../core/symbols.tsx";
 import { drawing, png } from "./drawing.ts";
@@ -112,10 +112,10 @@ export function DiagramReader({ source, children }: DiagramProps) {
 		}
 	}
 	return (
-		<div className={`${css.diagram} ${overlay.host}`} data-md-diagram="" data-wide={wide || undefined}>
+		<div className={css.diagram} data-md-diagram="" data-wide={wide || undefined}>
 			<div
 				ref={box}
-				className={css.canvas}
+				className={`${css.canvas} ${overlay.surface}`}
 				data-actual={actual || undefined}
 				onClick={(e) => {
 					if (
@@ -141,46 +141,52 @@ export function DiagramReader({ source, children }: DiagramProps) {
 					{status}
 				</span>
 			)}
+			{/* Leave the full column to the native fitter; only the overlay follows the drawing. */}
 			{svg && (
-				<Menu.Root>
-					<Menu.Trigger
-						render={<IconButton hierarchy="secondary" />}
-						ref={more}
-						className={overlay.more}
-						title="More actions"
-						aria-label="More actions"
-						data-diagram-menu=""
-					>
-						<MoreHorizIcon />
-					</Menu.Trigger>
-					<Menu.Portal>
-						<Menu.Positioner align="end" sideOffset={4}>
-							<Menu.Popup aria-label="Diagram options">
-								<Menu.Item icon={<OpenInFullIcon />} onClick={open} data-diagram-expand="">
-									View full screen
-								</Menu.Item>
-								{wide && (
-									<Menu.Item
-										icon={<SymbolIcon name={actual ? "FitWidth" : "AspectRatio"} />}
-										onClick={() => showOriginal(!actual)}
-										data-diagram-size=""
-									>
-										{actual ? "Fit to width" : "Actual size"}
+				<div
+					className={`${css.rail} ${overlay.host}`}
+					style={{ "--drawing-width": `${svg.viewBox.baseVal.width}px` } as CSSProperties}
+				>
+					<Menu.Root>
+						<Menu.Trigger
+							render={<IconButton hierarchy="secondary" />}
+							ref={more}
+							className={overlay.more}
+							title="More actions"
+							aria-label="More actions"
+							data-diagram-menu=""
+						>
+							<MoreHorizIcon />
+						</Menu.Trigger>
+						<Menu.Portal>
+							<Menu.Positioner align="end" sideOffset={4}>
+								<Menu.Popup aria-label="Diagram options">
+									<Menu.Item icon={<OpenInFullIcon />} onClick={open} data-diagram-expand="">
+										View full screen
 									</Menu.Item>
-								)}
-								<Menu.Item icon={<SymbolIcon name="ContentCopy" />} onClick={copy} data-diagram-copy="">
-									Copy Mermaid source
-								</Menu.Item>
-								<Menu.Item icon={<DownloadIcon />} disabled={busy} onClick={() => save("svg")} data-diagram-svg="">
-									Download SVG
-								</Menu.Item>
-								<Menu.Item icon={<DownloadIcon />} disabled={busy} onClick={() => save("png")} data-diagram-png="">
-									Download PNG
-								</Menu.Item>
-							</Menu.Popup>
-						</Menu.Positioner>
-					</Menu.Portal>
-				</Menu.Root>
+									{wide && (
+										<Menu.Item
+											icon={<SymbolIcon name={actual ? "FitWidth" : "AspectRatio"} />}
+											onClick={() => showOriginal(!actual)}
+											data-diagram-size=""
+										>
+											{actual ? "Fit to width" : "Actual size"}
+										</Menu.Item>
+									)}
+									<Menu.Item icon={<SymbolIcon name="ContentCopy" />} onClick={copy} data-diagram-copy="">
+										Copy Mermaid source
+									</Menu.Item>
+									<Menu.Item icon={<DownloadIcon />} disabled={busy} onClick={() => save("svg")} data-diagram-svg="">
+										Download SVG
+									</Menu.Item>
+									<Menu.Item icon={<DownloadIcon />} disabled={busy} onClick={() => save("png")} data-diagram-png="">
+										Download PNG
+									</Menu.Item>
+								</Menu.Popup>
+							</Menu.Positioner>
+						</Menu.Portal>
+					</Menu.Root>
+				</div>
 			)}
 			<ImageViewer.Root
 				handle={handle}

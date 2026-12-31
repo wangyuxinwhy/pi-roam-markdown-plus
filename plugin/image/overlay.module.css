@@ -11,7 +11,9 @@
 	color: var(--semantic-color-icon-primary);
 }
 @media (hover: hover) and (pointer: fine) {
-	.host:not(:hover):not(:has(:focus-visible)) .more:not([data-popup-open]) {
+	/* A diagram's transparent overlay is a sibling of its drawing. */
+	.host:not(:hover):not(:has(:focus-visible)):not(.surface:has(figure > svg:hover) ~ .host)
+	.more:not([data-popup-open]) {
 		opacity: 0;
 		pointer-events: none;
 	}

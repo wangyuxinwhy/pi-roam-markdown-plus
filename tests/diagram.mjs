@@ -6,6 +6,17 @@ import { makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
 import { openPage, owner, DESKTOP, TEST_MODEL_PROVIDER, testModelProvider } from "@earendil-works/pi-roam/v1/testing";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
+const tall = `flowchart LR
+    A[Markdown+] --> B[Elements]
+    A --> C[Enhancements]
+    B --> D[File]
+    B --> E[Directory]
+    B --> F[Thing]
+    B --> G[LinkCard]
+    C --> H[Image]
+    C --> I[Mermaid]
+    C --> J[Smart Links]
+    C --> K[Thing Reference]`;
 const wide = `flowchart TD
     MD["Markdown+"] --> E["Elements<br/>显式表达"]
     MD --> H["Enhancements<br/>阅读增强"]
@@ -28,12 +39,7 @@ const wide = `flowchart TD
     H --> H4["Media Reference"]
     H --> H5["Glossary · Optional"]`;
 const fence = (s, lang = "mermaid") => ["```" + lang, s, "```"].join("\n");
-const demo = [
-	fence("graph LR\n A --> B"),
-	fence("graph LR\n A --> B", "text"),
-	fence("not-a-real-diagram"),
-	fence(wide),
-].join("\n\n");
+const demo = [fence(tall), fence("graph LR\n A --> B", "text"), fence("not-a-real-diagram"), fence(wide)].join("\n\n");
 const plugins = [TEST_MODEL_PROVIDER];
 if (!process.env.BASELINE) plugins.push(resolve("plugin"));
 const dir = mkdtempSync(resolve(tmpdir(), "diagram-"));
@@ -94,13 +100,53 @@ try {
 		assert.equal(await count("[data-diagram-menu]"), 2);
 		assert.equal(await count("[data-diagram-size],[data-diagram-expand]"), 0);
 		assert.equal(await count("[data-md-diagram] [data-state=source]"), 1);
-		const wideBlock = "[data-md-diagram][data-wide]";
+		const wideBlock = "[data-md-diagram][data-wide]:not(:has(~ [data-md-diagram]))";
 		const scroll = async (selector) => {
 			await b.evaluate(`document.querySelector('${selector}').scrollIntoView({block:'center'});true`);
 			await pause(300);
 		};
 		const trigger = wideBlock + " [data-diagram-menu]";
 		const point = (x, y) => b.call("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+		// The right edge of a narrow drawing is not the right edge of the column.
+		const narrow = "[data-md-diagram]:not([data-wide]):has(figure[data-state=drawn])";
+		await b.size({ width: 1440, height: 610, phone: false });
+		// The Transcript is initially pinned to the latest answer. Let resize settle
+		// and scroll as a reader before targeting the centre of the tall drawing.
+		await pause(500);
+		await b.call("Input.dispatchMouseEvent", { type: "mouseWheel", x: 800, y: 260, deltaX: 0, deltaY: -300 });
+		await pause(320);
+		await scroll(narrow);
+		const shape = await b.box(narrow + " figure svg"),
+			frame = await b.box(narrow),
+			button = await b.box(narrow + " button");
+		const shown = `getComputedStyle(document.querySelector('${narrow} button')).opacity==='1'`;
+		assert.ok(shape.y < 0 && shape.y + shape.height / 2 > 60 && button.y >= 60, JSON.stringify({ shape, button }));
+		assert.ok(button.x >= shape.x + shape.width - 1 && button.x <= shape.x + shape.width + 10);
+		const mid = shape.y + shape.height / 2;
+		for (let pass = 0; pass < 3; pass++) {
+			await point(frame.x + frame.width - 12, mid);
+			await waitFor(`!(${shown})`);
+			await point(shape.x + shape.width / 2, mid);
+			await waitFor(shown);
+			await point(button.x + 10, mid);
+			await point(button.x + 10, button.y + 10);
+			await pause(120);
+			assert.ok(await b.evaluate(shown));
+		}
+		await b.click(narrow + " button");
+		await waitFor(`!!document.querySelector('[data-diagram-copy]')`);
+		await pause(280);
+		assert.equal(await count("[data-diagram-size]"), 0);
+		await b.call("Input.dispatchKeyEvent", {
+			type: "keyDown",
+			key: "Escape",
+			code: "Escape",
+			windowsVirtualKeyCode: 27,
+		});
+		await waitFor(`!document.querySelector('[data-diagram-copy]')`);
+		await b.size(DESKTOP);
+		await pause(450);
+		console.log("PASS: repeated hover, whitespace exclusion, sticky menu within reach on a partially scrolled diagram");
 		const visible = `getComputedStyle(document.querySelector('${trigger}')).opacity==='1'`;
 		async function hover() {
 			const box = await b.box(wideBlock + " figure");
