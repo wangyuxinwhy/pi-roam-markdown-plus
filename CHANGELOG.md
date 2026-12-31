@@ -1,5 +1,9 @@
 # Changes
 
+## 0.10.1 — Keep diagrams free of toolbars
+
+- Move all Mermaid actions into a single floating **⋯** menu, shared in style with pictures. It appears on hover or keyboard focus and remains available on touch screens. Click the drawing directly for full screen as before.
+
 ## 0.10.0 — Inspect Mermaid diagrams
 
 - Enhance native Mermaid drawings in answers. Toggle actual size for a wide diagram or inspect it in the native full-screen viewer. Copy source or download a themed SVG or PNG on demand.

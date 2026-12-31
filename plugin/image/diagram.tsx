@@ -1,10 +1,11 @@
-import { Button, IconButton, ImageViewer, type ImageViewerItem } from "@earendil-works/elanor-react";
+import { IconButton, ImageViewer, type ImageViewerItem } from "@earendil-works/elanor-react";
 import { DownloadIcon, Menu, MoreHorizIcon, OpenInFullIcon, useSheet } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { DiagramProps } from "../core/contract.web.ts";
 import { SymbolIcon } from "../core/symbols.tsx";
 import { drawing, png } from "./drawing.ts";
 import css from "./diagram.module.css";
+import overlay from "./overlay.module.css";
 
 export function DiagramReader({ source, children }: DiagramProps) {
 	const box = useRef<HTMLDivElement>(null);
@@ -14,7 +15,7 @@ export function DiagramReader({ source, children }: DiagramProps) {
 	const [handle] = useState(() => ImageViewer.createHandle<ImageViewerItem>());
 	const sheet = useSheet();
 	const url = useRef<string | null>(null);
-	const expand = useRef<HTMLButtonElement>(null);
+	const more = useRef<HTMLButtonElement>(null);
 	function release() {
 		if (url.current) URL.revokeObjectURL(url.current);
 		url.current = null;
@@ -111,7 +112,7 @@ export function DiagramReader({ source, children }: DiagramProps) {
 		}
 	}
 	return (
-		<div className={css.diagram} data-md-diagram="">
+		<div className={`${css.diagram} ${overlay.host}`} data-md-diagram="" data-wide={wide || undefined}>
 			<div
 				ref={box}
 				className={css.canvas}
@@ -135,55 +136,55 @@ export function DiagramReader({ source, children }: DiagramProps) {
 			>
 				{children}
 			</div>
+			{status && (
+				<span role="status" className={overlay.status}>
+					{status}
+				</span>
+			)}
 			{svg && (
-				<div className={css.actions} data-diagram-actions="">
-					{status && <span role="status">{status}</span>}
-					{wide && (
-						<Button hierarchy="tertiary" data-diagram-size="" onClick={() => showOriginal(!actual)}>
-							<SymbolIcon name={actual ? "FitWidth" : "AspectRatio"} />
-							{actual ? "Fit to width" : "Actual size"}
-						</Button>
-					)}
-					<IconButton
-						hierarchy="tertiary"
-						ref={expand}
-						title="View full screen"
-						aria-label="View full screen"
-						onClick={open}
-						data-diagram-expand=""
+				<Menu.Root>
+					<Menu.Trigger
+						render={<IconButton hierarchy="secondary" />}
+						ref={more}
+						className={overlay.more}
+						title="More actions"
+						aria-label="More actions"
+						data-diagram-menu=""
 					>
-						<OpenInFullIcon />
-					</IconButton>
-					<Menu.Root>
-						<Menu.Trigger
-							render={<IconButton hierarchy="tertiary" />}
-							title="More actions"
-							aria-label="More actions"
-							data-diagram-menu=""
-						>
-							<MoreHorizIcon />
-						</Menu.Trigger>
-						<Menu.Portal>
-							<Menu.Positioner align="end">
-								<Menu.Popup aria-label="Diagram options">
-									<Menu.Item icon={<SymbolIcon name="ContentCopy" />} onClick={copy} data-diagram-copy="">
-										Copy Mermaid source
+						<MoreHorizIcon />
+					</Menu.Trigger>
+					<Menu.Portal>
+						<Menu.Positioner align="end" sideOffset={4}>
+							<Menu.Popup aria-label="Diagram options">
+								<Menu.Item icon={<OpenInFullIcon />} onClick={open} data-diagram-expand="">
+									View full screen
+								</Menu.Item>
+								{wide && (
+									<Menu.Item
+										icon={<SymbolIcon name={actual ? "FitWidth" : "AspectRatio"} />}
+										onClick={() => showOriginal(!actual)}
+										data-diagram-size=""
+									>
+										{actual ? "Fit to width" : "Actual size"}
 									</Menu.Item>
-									<Menu.Item icon={<DownloadIcon />} disabled={busy} onClick={() => save("svg")} data-diagram-svg="">
-										Download SVG
-									</Menu.Item>
-									<Menu.Item icon={<DownloadIcon />} disabled={busy} onClick={() => save("png")} data-diagram-png="">
-										Download PNG
-									</Menu.Item>
-								</Menu.Popup>
-							</Menu.Positioner>
-						</Menu.Portal>
-					</Menu.Root>
-				</div>
+								)}
+								<Menu.Item icon={<SymbolIcon name="ContentCopy" />} onClick={copy} data-diagram-copy="">
+									Copy Mermaid source
+								</Menu.Item>
+								<Menu.Item icon={<DownloadIcon />} disabled={busy} onClick={() => save("svg")} data-diagram-svg="">
+									Download SVG
+								</Menu.Item>
+								<Menu.Item icon={<DownloadIcon />} disabled={busy} onClick={() => save("png")} data-diagram-png="">
+									Download PNG
+								</Menu.Item>
+							</Menu.Popup>
+						</Menu.Positioner>
+					</Menu.Portal>
+				</Menu.Root>
 			)}
 			<ImageViewer.Root
 				handle={handle}
-				finalFocus={() => expand.current}
+				finalFocus={() => more.current}
 				open={sheet.isOpen("diagram")}
 				onOpenChange={(next) => (next ? sheet.open("diagram", { ended: release }) : sheet.close())}
 			>

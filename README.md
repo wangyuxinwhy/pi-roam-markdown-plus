@@ -4,7 +4,7 @@
 
 Browse a folder, inspect source lines, embed a live Roam Thing, look up a term, play an audio clip or zoom into a picture **inside an assistant answer**. Markdown+ changes the view, not the stored message. Copying or quoting the answer still gives you its Markdown.
 
-> **Source preview · 0.10.0.** This is an independent project. It requires a small local patch to the built-in Transcript plugin on **Pi Roam 1.12.0, macOS build 202612251826**. The stock build lacks the `AnswerBody` slot. Installing `plugin/` alone will not work. There is no npm release.
+> **Source preview · 0.10.1.** This is an independent project. It requires a small local patch to the built-in Transcript plugin on **Pi Roam 1.12.0, macOS build 202612251826**. The stock build lacks the `AnswerBody` slot. Installing `plugin/` alone will not work. There is no npm release.
 
 ![Image with caption, audio player and glossary entry in Pi Roam](docs/preview.png)
 
@@ -28,7 +28,7 @@ Leave blank lines around media. An ordinary stand-alone link opens the file inst
 
 ## Inspect a Mermaid diagram
 
-Write a normal fenced `mermaid` block. The host still draws it and fits it to the column. Click the diagram for full-screen zoom and pan. For a wide drawing, use **Actual size** to scroll horizontally in place, then **Fit to width** to switch back. **⋯** offers source copy and static SVG or PNG downloads. No custom tag, layout rewrite or remote renderer.
+Write a normal fenced `mermaid` block. The host still draws it and fits it to the column. Click the diagram for full-screen zoom and pan. Hover or focus the diagram’s **⋯** menu (always visible on touch). For a wide drawing, use **Actual size** to scroll horizontally in place, then **Fit to width** to switch back. **⋯** offers source copy and static SVG or PNG downloads. No custom tag, layout rewrite or remote renderer.
 
 ## Read files without leaving the answer
 

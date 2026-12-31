@@ -6,7 +6,6 @@
 }
 .frame {
 	margin-inline: auto;
-	position: relative;
 	display: block;
 	max-width: 100%;
 	width: fit-content;
@@ -31,19 +30,6 @@
 	object-fit: contain;
 	border-radius: inherit;
 	margin: 0;
-}
-.frame .more {
-	position: absolute;
-	top: var(--semantic-dimension-space-gap-small);
-	right: var(--semantic-dimension-space-gap-small);
-	background: var(--semantic-color-background-surface);
-	color: var(--semantic-color-icon-primary);
-}
-@media (hover: hover) and (pointer: fine) {
-	.frame:not(:hover):not(:focus-within) .more:not([data-popup-open]) {
-		opacity: 0;
-		pointer-events: none;
-	}
 }
 .picture .placeholder {
 	max-width: 100%;
@@ -73,15 +59,4 @@
 .caption .note {
 	font: var(--semantic-typography-ui-secondary);
 	color: var(--semantic-color-text-secondary);
-}
-.status {
-	position: absolute;
-	bottom: var(--semantic-dimension-space-gap-small);
-	left: var(--semantic-dimension-space-gap-small);
-	display: block;
-	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-small);
-	border-radius: var(--semantic-dimension-radius-small);
-	background: var(--semantic-color-background-surface);
-	color: var(--semantic-color-text-primary);
-	font: var(--semantic-typography-ui-secondary);
 }

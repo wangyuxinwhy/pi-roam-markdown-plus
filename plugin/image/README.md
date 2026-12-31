@@ -16,6 +16,6 @@ Images load in view; files over 16 MiB require a click. Click to zoom, Esc to ex
 
 ## Mermaid
 
-使用标准 `mermaid` 围栏代码块。默认沿用 Pi 的布局与正文宽度。宽图下方的 **Actual size** 按原始大小显示，可横向滚动；用 **Fit to width** 切回。点击图表全屏查看。按住 ⌘ 或 Ctrl 滚动可缩放，放大后拖动平移，Esc 或返回退出。「⋯」中可复制 Mermaid 源码、下载 SVG 或 PNG。仅对 Pi 成功渲染的图表生效，不支持任意 SVG 输入。
+使用标准 `mermaid` 围栏代码块。默认沿用 Pi 的布局与正文宽度。悬停或键盘聚焦时，右上角显示「⋯」（触屏常显）。宽图菜单中的 **Actual size** 按原始大小显示，可横向滚动；用 **Fit to width** 切回。点击图表全屏查看。按住 ⌘ 或 Ctrl 滚动可缩放，放大后拖动平移，Esc 或返回退出。「⋯」中可复制 Mermaid 源码、下载 SVG 或 PNG。仅对 Pi 成功渲染的图表生效，不支持任意 SVG 输入。
 
-Use a normal fenced `mermaid` block. Wide diagrams offer **Actual size** and **Fit to width**. Click to inspect full screen, zoom with the buttons or ⌘/Ctrl + wheel, drag to pan and press Esc to close. **⋯** copies the Mermaid source or downloads a static SVG or PNG. No new tag or permission to embed SVG files.
+Use a normal fenced `mermaid` block. Hover or focus to reveal **⋯** in the top corner. Touch screens show it without hovering. For wide diagrams the menu offers **Actual size** and **Fit to width**. Click to inspect full screen, zoom with the buttons or ⌘/Ctrl + wheel, drag to pan and press Esc to close. **⋯** copies the Mermaid source or downloads a static SVG or PNG. No new tag or permission to embed SVG files.

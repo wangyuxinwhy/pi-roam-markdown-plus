@@ -88,20 +88,75 @@ try {
 	const fit = await get();
 	assert.ok(fit.width <= fit.column + 1 && fit.scale < 0.7);
 	if (process.env.BASELINE) {
-		assert.equal(await count("[data-diagram-actions]"), 0);
+		assert.equal(await count("[data-diagram-menu]"), 0);
 		console.log("PASS: native baseline", fit);
 	} else {
-		assert.equal(await count("[data-diagram-actions]"), 2);
-		assert.equal(await count("[data-diagram-size]"), 1);
+		assert.equal(await count("[data-diagram-menu]"), 2);
+		assert.equal(await count("[data-diagram-size],[data-diagram-expand]"), 0);
 		assert.equal(await count("[data-md-diagram] [data-state=source]"), 1);
-		const wideBlock = "[data-md-diagram]:has([data-diagram-size])";
+		const wideBlock = "[data-md-diagram][data-wide]";
 		const scroll = async (selector) => {
 			await b.evaluate(`document.querySelector('${selector}').scrollIntoView({block:'center'});true`);
 			await pause(300);
 		};
-		await scroll("[data-diagram-size]");
-		await b.click("[data-diagram-size]");
-		await pause(350);
+		const trigger = wideBlock + " [data-diagram-menu]";
+		const point = (x, y) => b.call("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+		const visible = `getComputedStyle(document.querySelector('${trigger}')).opacity==='1'`;
+		async function hover() {
+			const box = await b.box(wideBlock + " figure");
+			await point(box.x + box.width / 2, box.y + box.height / 2);
+			await waitFor(visible);
+		}
+		async function menu(touch = false) {
+			if (!touch) await hover();
+			await b.click(trigger);
+			await waitFor(`!!document.querySelector('[data-diagram-copy]')`);
+			await pause(260);
+		}
+		async function size(label, touch = false) {
+			await menu(touch);
+			if (!touch) {
+				await point(1, 1);
+				await pause(160);
+				assert.equal(await b.evaluate(visible), true, "trigger stays visible while menu is open");
+			}
+			assert.deepEqual(
+				await b.evaluate(
+					`Array.from(document.querySelectorAll('[role=menuitem]'),e=>[e.innerText.trim(),!!e.querySelector('svg')])`,
+				),
+				["View full screen", label, "Copy Mermaid source", "Download SVG", "Download PNG"].map((x) => [x, true]),
+			);
+			await b.click("[data-diagram-size]");
+			await waitFor(`!document.querySelector('[data-diagram-size]')`);
+			if (!touch) {
+				await point(1, 1);
+				await waitFor(`!(${visible})`);
+			}
+			await pause(350);
+		}
+		await scroll(wideBlock + " figure");
+		await point(1, 1);
+		await pause(240);
+		const rect = () =>
+			b.evaluate(
+				`(()=>{const el=document.querySelector('${wideBlock}');return [el.offsetHeight,el.querySelector('figure').offsetHeight,el.querySelectorAll('button').length]})()`,
+			);
+		const idle = await rect();
+		assert.equal(idle[0], idle[1]);
+		assert.equal(idle[2], 1);
+		assert.equal(await b.evaluate(`getComputedStyle(document.querySelector('${trigger}')).pointerEvents`), "none");
+		assert.equal(await b.evaluate(visible), false);
+		await hover();
+		assert.deepEqual(await rect(), idle);
+		await point(1, 1);
+		await waitFor(`!(${visible})`);
+		await b.call("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+		await b.evaluate(`document.querySelector('${trigger}').focus({preventScroll:true});true`);
+		await waitFor(visible);
+		await b.evaluate(`document.activeElement.blur();true`);
+		console.log("PASS: no toolbar or layout shift, one floating trigger on hover and keyboard focus");
+		await scroll(wideBlock + " figure");
+		await size("Actual size");
 		const actual = await get();
 		assert.ok(Math.abs(actual.scale - 1) < 0.01 && actual.scroll > actual.column, JSON.stringify(actual));
 		assert.ok(await b.evaluate(`document.querySelector('${wideBlock} figure').scrollLeft>0`));
@@ -111,8 +166,7 @@ try {
 			),
 			true,
 		);
-		await b.click("[data-diagram-size]");
-		await pause(300);
+		await size("Fit to width");
 		assert.deepEqual(await get(), fit);
 		console.log(
 			"PASS: native fit, wide diagram at actual size, independent narrow diagram, invalid and text fences",
@@ -120,11 +174,6 @@ try {
 			actual,
 		);
 		await b.evaluate(`Object.defineProperty(navigator.clipboard,'writeText',{value:async t=>{window.copied=t}});true`);
-		const menu = async () => {
-			await b.click(wideBlock + " [data-diagram-menu]");
-			await waitFor(`!!document.querySelector('[data-diagram-copy]')`);
-			await pause(260);
-		};
 		await menu();
 		await b.click("[data-diagram-copy]");
 		await waitFor(`typeof window.copied==='string'`);
@@ -196,11 +245,13 @@ try {
 		await pause(650);
 		const mobile = await get();
 		assert.ok(mobile.column <= 390 && mobile.width <= mobile.column + 1);
-		await scroll("[data-diagram-size]");
-		await b.click("[data-diagram-size]");
-		await pause(250);
+		await scroll(wideBlock + " figure");
+		await waitFor(visible);
+		await size("Actual size", true);
 		assert.equal((await get()).scale, 1);
-		await b.click(wideBlock + " [data-diagram-expand]");
+		await scroll(trigger);
+		await menu(true);
+		await b.click("[data-diagram-expand]");
 		await waitFor(`document.querySelector('[data-diagram-full] img')?.naturalWidth>0`);
 		await pause(350);
 		await b.call("Input.dispatchKeyEvent", {

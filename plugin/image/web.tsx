@@ -21,6 +21,7 @@ import { SymbolIcon } from "../core/symbols.tsx";
 import { DiagramReader } from "./diagram.tsx";
 import { picture } from "./spec.ts";
 import css from "./picture.module.css";
+import overlay from "./overlay.module.css";
 
 const auto = 16 * 1024 * 1024;
 const formats = new Set([
@@ -200,7 +201,7 @@ function Shown({
 	}
 	return (
 		<>
-			<div className={css.frame}>
+			<div className={`${css.frame} ${overlay.host}`}>
 				<ImageViewer.Trigger
 					className={css.trigger}
 					data-picture-view=""
@@ -216,7 +217,7 @@ function Shown({
 						render={<IconButton hierarchy="secondary" />}
 						aria-label={"More actions · " + label}
 						title="More actions"
-						className={css.more}
+						className={overlay.more}
 						data-picture-more=""
 					>
 						<MoreHorizIcon />
@@ -244,7 +245,7 @@ function Shown({
 					</Menu.Portal>
 				</Menu.Root>
 				{status && (
-					<span role="status" className={css.status}>
+					<span role="status" className={overlay.status}>
 						{status}
 					</span>
 				)}

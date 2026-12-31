@@ -12,16 +12,3 @@
 	max-inline-size: none !important;
 	max-width: none !important;
 }
-.actions {
-	display: flex;
-	align-items: center;
-	justify-content: flex-end;
-	gap: var(--semantic-dimension-space-gap-xx-small);
-	margin-top: var(--semantic-dimension-space-gap-xx-small);
-	font: var(--semantic-typography-ui-secondary);
-	color: var(--semantic-color-text-secondary);
-	flex-wrap: wrap;
-}
-.actions > span {
-	margin-inline-end: auto;
-}
